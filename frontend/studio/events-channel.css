@@ -1,9 +1,9 @@
 /* ========================================
-   事件频道 - 政务动态界面
-   复用项目的 district-focus 设计规范
+   事件频道 · 地区重大事件
+   沿用值班室 CRT 配色与按钮规范（--crt-* / --px-*）
    ======================================== */
 
-/* === 整体布局 - 保持与其他频道一致 === */
+/* === 页面骨架 === */
 #events-page {
   display: flex;
   flex-direction: column;
@@ -15,22 +15,22 @@
   padding: 0.45rem 0.55rem;
   box-sizing: border-box;
   color: var(--px-paper-alt, #e7f6ee);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
-/* 隐藏原始的district-bulletin头部 */
+/* 简报组件的内部标题与下拉选择由目录列表替代 */
 #events-page :is(.district-bulletin__head, .district-event-picker) {
   display: none !important;
 }
 
-/* === 顶部导航栏 === */
+/* === 页头 === */
 .events-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.45rem;
   min-width: 0;
   flex-wrap: wrap;
 }
@@ -38,10 +38,10 @@
 .events-title {
   margin: 0;
   min-width: 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--px-amber, #f2b866);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .events-head-actions {
@@ -52,13 +52,12 @@
   min-width: 0;
 }
 
-/* === 模式切换标签 - 参考 events-mode-btn 样式 === */
+/* === 模式切换（分段控件） === */
 .events-mode-tabs {
   display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  flex-wrap: wrap;
-  min-width: 0;
+  align-items: stretch;
+  border: 1px solid rgba(168, 248, 210, 0.45);
+  background: rgba(8, 22, 17, 0.72);
 }
 
 .events-mode-btn {
@@ -66,55 +65,64 @@
   align-items: center;
   justify-content: center;
   min-height: 28px;
-  padding: 0.18rem 0.5rem;
-  border: 1px solid rgba(158, 240, 200, 0.35);
-  background: rgba(10, 24, 19, 0.72);
-  color: inherit;
+  padding: 0.16rem 0.6rem;
+  border: 0;
+  border-right: 1px solid rgba(168, 248, 210, 0.28);
+  background: transparent;
+  color: #cfeee0;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   cursor: pointer;
-  box-sizing: border-box;
   white-space: nowrap;
-  transition: all 0.15s ease;
+}
+
+.events-mode-btn:last-child {
+  border-right: 0;
 }
 
 .events-mode-btn:hover {
-  border-color: rgba(158, 240, 200, 0.5);
-  background: rgba(10, 24, 19, 0.85);
+  background: rgba(120, 220, 175, 0.16);
+  color: #eafff3;
 }
 
 .events-mode-btn.is-active {
-  border-color: var(--px-amber, #f2b866);
-  background: rgba(242, 184, 102, 0.22);
-  font-weight: 600;
+  background: var(--px-amber, #f2b866);
+  color: var(--px-ink, #23201c);
+  font-weight: 700;
 }
 
-/* === 切换/返回按钮 - 使用 focus-monitor 按钮样式 === */
+.events-mode-btn.is-active:hover {
+  background: #f8c87e;
+}
+
+/* === 次级按钮：收起目录 / 返回疆域图 / 地图定位 === */
 .events-toggle-btn,
-.events-back-link {
-  flex-shrink: 0;
+.events-back-link,
+.events-locate-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 0.18rem 0.5rem;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0.18rem 0.55rem;
   background: rgba(120, 220, 175, 0.16);
-  border: 1px solid rgba(168, 248, 210, 0.65);
+  border: 1px solid rgba(168, 248, 210, 0.6);
   color: #e6fff2;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   cursor: pointer;
   text-decoration: none;
-  box-sizing: border-box;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .events-toggle-btn:hover,
 .events-back-link:hover,
+.events-locate-btn:hover,
 .events-toggle-btn:focus-visible,
-.events-back-link:focus-visible {
-  background: rgba(158, 240, 200, 0.32);
-  outline: 1px solid #e6fff2;
+.events-back-link:focus-visible,
+.events-locate-btn:focus-visible {
+  background: rgba(158, 240, 200, 0.3);
+  border-color: rgba(230, 255, 242, 0.85);
 }
 
 /* === 通知横条 === */
@@ -124,72 +132,153 @@
   background: rgba(239, 107, 87, 0.15);
   color: var(--crt-alert, #ef6b57);
   border: 1px dashed rgba(239, 107, 87, 0.4);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.35;
 }
 
-/* === 事件焦点面板 === */
+/* === 当前事件详情面板 === */
 .events-focus-panel {
   flex: 0 0 auto;
   min-width: 0;
+  padding: 0.5rem 0.6rem;
+  background: rgba(8, 22, 17, 0.55);
+  border: 1px solid rgba(158, 240, 200, 0.28);
+  border-left: 3px solid var(--px-amber, #f2b866);
+  box-sizing: border-box;
 }
 
-.events-detail-actions {
+#events-page .district-bulletin {
+  line-height: 1.5;
+}
+
+#events-page .district-event > strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #f4fff9;
+  letter-spacing: 0.02em;
+}
+
+#events-page .district-event p {
+  margin: 0.3rem 0 0;
+  color: #d9efe4;
+  overflow-wrap: anywhere;
+}
+
+#events-page .district-event small {
+  display: inline-block;
+  margin-top: 0.3rem;
+  color: var(--crt-dim, #79a890);
+  font-size: 0.78rem;
+}
+
+#events-page .district-receipt {
+  margin: 0.35rem 0 0;
+  color: var(--crt-amber, #f2b866);
+  font-size: 0.8rem;
+}
+
+/* === 反应选项（主要操作） === */
+#events-page .district-choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.35rem;
   min-width: 0;
-  margin-top: 0.3rem;
+  margin-top: 0.4rem;
 }
 
-/* === 操作按钮 - 复用 district-call 样式并增大字号 === */
-.events-locate-btn,
-.events-respond-btn {
+#events-page .district-choices button {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 500;
-  cursor: pointer;
-  box-sizing: border-box;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.events-locate-btn:hover,
-.events-locate-btn:focus-visible {
-  background: rgba(120, 220, 175, 0.16);
-  border-color: rgba(168, 248, 210, 0.85);
-}
-
-/* 响应按钮使用琥珀色强调 */
-.events-respond-btn {
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.24rem 0.7rem;
+  border: 1px solid #c99b4e;
   background: var(--px-amber, #f2b866);
   color: var(--px-ink, #23201c);
-  border-color: var(--px-amber, #f2b866);
-  font-weight: 600;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
 }
 
-.events-respond-btn:hover,
-.events-respond-btn:focus-visible {
-  background: rgba(242, 184, 102, 0.9);
-  border-color: #d4a44f;
+#events-page .district-choices button:hover:not(:disabled) {
+  background: #f8c87e;
 }
 
-/* === 机构呈报区 - 复用 district-calls 样式 === */
-#events-page :is(.district-calls, .district-choices) {
+#events-page .district-choices button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* === 次级反应：接通机构 / 据此拟令 / 地图定位 === */
+#events-page .district-calls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.35rem;
   min-width: 0;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
 }
 
+#events-page .district-call {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(168, 248, 210, 0.45);
+  background: transparent;
+  color: #d8ffea;
+  font-size: 0.86rem;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+#events-page .district-call:hover,
+#events-page .district-call:focus-visible {
+  background: rgba(120, 220, 175, 0.16);
+  border-color: rgba(168, 248, 210, 0.8);
+}
+
+#events-page .district-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.4rem;
+}
+
+#events-page .district-draft-decree {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(242, 184, 102, 0.7);
+  background: rgba(242, 184, 102, 0.12);
+  color: var(--px-amber, #f2b866);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+#events-page .district-draft-decree:hover,
+#events-page .district-draft-decree:focus-visible {
+  background: rgba(242, 184, 102, 0.24);
+  border-color: var(--px-amber, #f2b866);
+}
+
+#events-page .events-locate-btn {
+  min-height: 34px;
+  padding: 0.2rem 0.65rem;
+  background: transparent;
+  font-size: 0.88rem;
+}
+
+/* === 机构呈报区 === */
 .events-ministry-host {
   min-width: 0;
   max-width: 100%;
@@ -199,30 +288,34 @@
   flex: 0 0 auto;
   min-width: 0;
   border-top: 1px dashed rgba(158, 240, 200, 0.32);
-  padding-top: 0.35rem;
+  padding-top: 0.4rem;
 }
 
-/* === 事件目录列表 === */
+/* === 事件目录 === */
+.events-directory-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  border-top: 1px dashed rgba(158, 240, 200, 0.32);
+  padding-top: 0.4rem;
+}
+
+.events-directory-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--crt-phosphor, #c8f7dc);
+  letter-spacing: 0.03em;
+}
+
 .events-directory-wrap {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(126, 204, 158, 0.4) transparent;
-}
-
-.events-directory-wrap::-webkit-scrollbar {
-  width: 6px;
-}
-
-.events-directory-wrap::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.events-directory-wrap::-webkit-scrollbar-thumb {
-  background: rgba(126, 204, 158, 0.4);
-  border-radius: 3px;
+  overflow: visible;
 }
 
 .events-list {
@@ -234,16 +327,6 @@
   gap: 0.3rem;
 }
 
-.events-empty {
-  margin: 0;
-  padding: 0.45rem 0.55rem;
-  border: 1px dashed rgba(158, 240, 200, 0.35);
-  opacity: 0.9;
-  text-align: center;
-  min-width: 0;
-}
-
-/* === 事件列表项 - 简洁卡片样式 === */
 .events-item {
   position: relative;
   margin: 0;
@@ -254,44 +337,41 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.5rem;
+  gap: 0.45rem;
+  min-height: 34px;
+  padding: 0.35rem 0.5rem;
   background: rgba(10, 24, 19, 0.65);
   border: 1px solid rgba(126, 204, 158, 0.3);
   color: inherit;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
-  min-height: 32px;
   box-sizing: border-box;
-  transition: all 0.15s ease;
 }
 
 .events-item__pick:hover {
   background: rgba(10, 24, 19, 0.85);
-  border-color: rgba(126, 204, 158, 0.45);
+  border-color: rgba(126, 204, 158, 0.5);
 }
 
 .events-item.is-selected .events-item__pick {
-  background: rgba(145, 224, 178, 0.2);
+  background: rgba(242, 184, 102, 0.16);
   border-color: var(--px-amber, #f2b866);
-  box-shadow: inset 0 0 0 1px rgba(242, 184, 102, 0.3);
+  box-shadow: inset 2px 0 0 var(--px-amber, #f2b866);
+  color: #fff3d9;
   font-weight: 600;
-  color: var(--crt-phosphor, #c8f7dc);
 }
 
-/* 路线代码徽章 */
 .events-item__route {
   flex-shrink: 0;
-  padding: 0.08rem 0.3rem;
-  border-radius: 2px;
+  padding: 0.08rem 0.32rem;
+  border: 1px solid currentColor;
   font-weight: 600;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  border: 1px solid currentColor;
 }
 
 .events-item__label {
@@ -300,73 +380,501 @@
   overflow-wrap: anywhere;
 }
 
-/* === 移动端响应式调整 === */
-@media (max-width: 460px) {
-  #events-page {
-    padding: 0.35rem 0.4rem;
-    gap: 0.35rem;
-    font-size: 0.78rem;
-  }
-
-  #events-page :is(.events-back-link, .events-toggle-btn, .events-locate-btn, .events-respond-btn, .events-item__pick) {
-    min-height: 36px;
-    font-size: 0.82rem;
-  }
-
-  .events-head {
-    gap: 0.35rem;
-  }
-
-  .events-title {
-    font-size: 0.9rem;
-  }
-
-  .events-mode-btn {
-    font-size: 0.75rem;
-    padding: 0.2rem 0.45rem;
-  }
+.events-empty {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px dashed rgba(158, 240, 200, 0.35);
+  color: var(--crt-dim, #79a890);
+  text-align: center;
+  min-width: 0;
 }
 
-/* === 大屏缩放模式 === */
-.duty-room.is-zoomed:not(.is-mobile-near) #events-page {
-  padding: 0.3rem 0.4rem;
+/* === 部委来件（ministry-inbox 的 mi-* 结构） === */
+#events-page .mi-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+/* 页面标题已经显示「机构呈报」，隐藏组件内部重复标题 */
+#events-page .mi-heading {
+  display: none;
+}
+
+#events-page .mi-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+#events-page .mi-select {
+  min-height: 30px;
+  padding: 0.14rem 0.4rem;
+  background: rgba(8, 22, 17, 0.8);
+  color: #e7f6ee;
+  border: 1px solid rgba(168, 248, 210, 0.45);
+  font: inherit;
+  font-size: 0.86rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+#events-page .mi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0.14rem 0.55rem;
+  background: rgba(120, 220, 175, 0.16);
+  border: 1px solid rgba(168, 248, 210, 0.6);
+  color: #e6fff2;
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+#events-page .mi-btn:hover:not(:disabled),
+#events-page .mi-btn:focus-visible {
+  background: rgba(158, 240, 200, 0.3);
+  border-color: rgba(230, 255, 242, 0.85);
+}
+
+#events-page .mi-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#events-page .mi-btn-primary {
+  background: var(--px-amber, #f2b866);
+  border-color: #c99b4e;
+  color: var(--px-ink, #23201c);
+  font-weight: 700;
+}
+
+#events-page .mi-btn-primary:hover:not(:disabled),
+#events-page .mi-btn-primary:focus-visible {
+  background: #f8c87e;
+  border-color: var(--px-amber, #f2b866);
+}
+
+#events-page .mi-btn-warn {
+  background: rgba(239, 107, 87, 0.16);
+  border-color: rgba(239, 107, 87, 0.6);
+  color: #ffb9ab;
+}
+
+#events-page .mi-btn-warn:hover:not(:disabled),
+#events-page .mi-btn-warn:focus-visible {
+  background: rgba(239, 107, 87, 0.28);
+  border-color: var(--crt-alert, #ef6b57);
+}
+
+#events-page .mi-btn-ghost {
+  background: transparent;
+}
+
+#events-page .mi-btn-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#events-page .mi-list {
+  display: flex;
+  flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  min-width: 0;
+  max-height: 9.5rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 204, 158, 0.4) transparent;
 }
 
-.duty-room.is-zoomed:not(.is-mobile-near) #events-page .events-title {
-  font-size: 0.8rem;
+#events-page .mi-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  width: 100%;
+  min-height: 34px;
+  padding: 0.3rem 0.5rem;
+  background: rgba(10, 24, 19, 0.65);
+  border: 1px solid rgba(126, 204, 158, 0.3);
+  color: #d8efe4;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
 }
 
-.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-mode-btn, .events-back-link, .events-toggle-btn) {
-  min-height: 24px;
-  font-size: 0.7rem;
-  padding: 0.12rem 0.4rem;
+#events-page .mi-row:hover {
+  background: rgba(10, 24, 19, 0.85);
+  border-color: rgba(126, 204, 158, 0.5);
 }
 
-.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-locate-btn, .events-respond-btn) {
-  min-height: 26px;
+#events-page .mi-row.is-selected {
+  background: rgba(242, 184, 102, 0.16);
+  border-color: var(--px-amber, #f2b866);
+  box-shadow: inset 2px 0 0 var(--px-amber, #f2b866);
+}
+
+#events-page .mi-row-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #f4fff9;
+  overflow-wrap: anywhere;
+}
+
+#events-page .mi-row-meta {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--crt-dim, #79a890);
+}
+
+#events-page .mi-empty {
+  padding: 0.5rem 0.6rem;
+  border: 1px dashed rgba(158, 240, 200, 0.35);
+  color: var(--crt-dim, #79a890);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+#events-page .mi-detail {
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+#events-page .mi-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #f4fff9;
+  overflow-wrap: anywhere;
+}
+
+#events-page .mi-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.35rem;
+}
+
+#events-page .mi-tag {
+  padding: 0.06rem 0.32rem;
+  border: 1px solid rgba(126, 204, 158, 0.4);
+  color: var(--crt-dim, #79a890);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+#events-page .mi-question {
+  margin: 0.3rem 0;
+  color: #fff3d9;
+}
+
+#events-page .mi-sec {
+  margin-top: 0.4rem;
+  min-width: 0;
+}
+
+#events-page .mi-sec-title {
+  margin-bottom: 0.15rem;
+  color: var(--crt-dim, #79a890);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+#events-page .mi-text {
+  margin: 0;
+  color: #d9efe4;
+  overflow-wrap: anywhere;
+}
+
+#events-page .mi-pre {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  background: rgba(0, 0, 0, 0.25);
+  border-left: 2px solid rgba(158, 240, 200, 0.5);
+  color: #e9f8f0;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#events-page .mi-pre-ref {
+  opacity: 0.75;
+}
+
+#events-page .mi-ev-list {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+#events-page .mi-ev-item {
+  font-size: 0.76rem;
+  color: var(--crt-dim, #79a890);
+  overflow-wrap: anywhere;
+}
+
+#events-page .mi-ev-name {
+  color: #d9efe4;
+}
+
+#events-page .mi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+#events-page .mi-note {
+  flex-basis: 100%;
+  color: var(--crt-dim, #79a890);
   font-size: 0.75rem;
 }
 
+#events-page .mi-err {
+  color: var(--crt-alert, #ef6b57);
+  font-size: 0.78rem;
+}
+
+#events-page .mi-confirm {
+  margin-top: 0.45rem;
+  padding: 0.4rem 0.5rem;
+  background: rgba(242, 184, 102, 0.08);
+  border: 1px solid rgba(242, 184, 102, 0.5);
+  box-sizing: border-box;
+}
+
+#events-page .mi-confirm-title {
+  color: var(--px-amber, #f2b866);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+#events-page .mi-confirm-sub {
+  margin: 0.2rem 0 0.3rem;
+  color: #e9e0c9;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+#events-page .mi-confirm-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+#events-page .mi-textarea {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.45rem;
+  background: rgba(4, 14, 10, 0.8);
+  color: #e7f6ee;
+  border: 1px solid rgba(168, 248, 210, 0.45);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+#events-page .mi-textarea:focus-visible,
+#events-page .mi-select:focus-visible {
+  outline: 2px solid #f0c986;
+  outline-offset: 1px;
+}
+
+#events-page .mi-receipt {
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgba(158, 240, 200, 0.3);
+}
+
+#events-page .mi-kv {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.1rem 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+#events-page .mi-k {
+  flex: 0 0 4.5em;
+  color: var(--crt-dim, #79a890);
+}
+
+#events-page .mi-v {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #d9efe4;
+  overflow-wrap: anywhere;
+}
+
+/* === 键盘焦点 === */
+#events-page :is(button, a):focus-visible {
+  outline: 2px solid #f0c986;
+  outline-offset: 1px;
+}
+
+/* === 窄屏 === */
+@media (max-width: 520px) {
+  #events-page {
+    padding: 0.4rem 0.45rem;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+  }
+
+  .events-title {
+    font-size: 0.94rem;
+  }
+
+  #events-page :is(.events-mode-btn, .events-toggle-btn, .events-back-link, .events-locate-btn, .district-call, .district-draft-decree) {
+    min-height: 38px;
+    font-size: 0.9rem;
+  }
+
+  #events-page .district-choices button {
+    min-height: 42px;
+    font-size: 0.95rem;
+  }
+
+  #events-page .events-item__pick {
+    min-height: 42px;
+    font-size: 0.88rem;
+  }
+
+  #events-page :is(.mi-btn, .mi-select) {
+    min-height: 38px;
+    font-size: 0.9rem;
+  }
+
+  #events-page .mi-row {
+    min-height: 40px;
+  }
+
+  #events-page .mi-title {
+    font-size: 1rem;
+  }
+}
+
+/* === 大屏近景（CRT 放大显示） === */
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page {
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .events-title {
+  font-size: 1.05rem;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-mode-btn, .events-toggle-btn, .events-back-link) {
+  min-height: 34px;
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-locate-btn, .district-call, .district-draft-decree) {
+  min-height: 38px;
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .district-choices button {
+  min-height: 42px;
+  font-size: 16px;
+}
+
 .duty-room.is-zoomed:not(.is-mobile-near) #events-page .events-item__pick {
-  min-height: 26px;
-  font-size: 0.72rem;
-  padding: 0.3rem 0.4rem;
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.district-event > strong, .events-directory-title) {
+  font-size: 16px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.mi-btn, .mi-select) {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .mi-btn-primary {
+  font-weight: 700;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .mi-row {
+  min-height: 38px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .mi-row-title {
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.mi-title, .mi-text, .mi-pre, .mi-question, .mi-textarea) {
+  font-size: 15px;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .mi-list {
+  max-height: 10.5rem;
 }
 
 /* === 移动端监视器 === */
 #mobile-monitor #events-page {
-  padding: 0.4rem 0.45rem;
-  gap: 0.4rem;
-  font-size: 0.85rem;
+  gap: 0.45rem;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.92rem;
 }
 
 #mobile-monitor #events-page .events-title {
+  font-size: 1rem;
+}
+
+#mobile-monitor #events-page :is(.events-mode-btn, .events-toggle-btn, .events-back-link, .events-locate-btn, .district-call, .district-draft-decree) {
+  min-height: 42px;
   font-size: 0.95rem;
 }
 
-#mobile-monitor #events-page :is(.events-back-link, .events-toggle-btn, .events-locate-btn, .events-respond-btn, .events-item__pick) {
-  min-height: 36px;
-  font-size: 0.85rem;
+#mobile-monitor #events-page .district-choices button {
+  min-height: 46px;
+  font-size: 1rem;
+}
+
+#mobile-monitor #events-page .events-item__pick {
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+
+#mobile-monitor #events-page :is(.mi-btn, .mi-select) {
+  min-height: 42px;
+  font-size: 0.95rem;
+}
+
+#mobile-monitor #events-page .mi-row {
+  min-height: 44px;
+}
+
+#mobile-monitor #events-page .mi-row-title {
+  font-size: 0.95rem;
+}
+
+#mobile-monitor #events-page .mi-list {
+  max-height: 12rem;
 }

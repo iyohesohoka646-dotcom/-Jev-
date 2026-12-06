@@ -105,7 +105,7 @@
     if (!storage) { try { storage = global.localStorage; } catch (_) {} }
     const M = { ready: false, sid: null, tick: null, paused: false, open: true, text: '', list: [], dict: null,
       selectedId: null, envelope: null, edit: null, dirty: false, acknowledge: false, scopeConfirmed: false, remoteChanged: false,
-      busy: false, loading: false, message: null, retry: null, basis: null, basisPending:false, manual:false, parents:{}, formEpoch: 0 };
+      busy: false, loading: false, message: null, retry: null, basis: null, basisPending:false, basisLabel:'', manual:false, parents:{}, formEpoch: 0 };
     let epoch = 0, serial = 0, saved = null;
     try { saved = JSON.parse(storage?.getItem(KEY) || storage?.getItem('decreeDock.v1') || 'null'); if (typeof saved?.open === 'boolean') M.open = saved.open; } catch (_) {}
     const persist = () => {
@@ -223,15 +223,16 @@
 
     const controller = {
       getState: () => copy(M), controls,
-      setBasis(sid, ref, pending=false) {
+      setBasis(sid, ref, pending=false, label='') {
         if (sid !== M.sid) return;
         const next=ref?copy(ref):null;
-        if (JSON.stringify(next)===JSON.stringify(M.basis) && M.basisPending===pending) return;
-        M.basis=next; M.basisPending=pending; notify();
+        const nextLabel=next?String(label||''):'';
+        if (JSON.stringify(next)===JSON.stringify(M.basis) && M.basisPending===pending && M.basisLabel===nextLabel) return;
+        M.basis=next; M.basisPending=pending; M.basisLabel=nextLabel; M.formEpoch++; notify();
       },
       setOpen(value) { M.open = !!value; notify(); },
       setText(value) { if (M.busy) return; M.text = value; M.retry = null; notify(); },
-      compose() { if (M.busy) return; serial++; M.selectedId = null; M.envelope = null; M.edit = null; M.manual=false; M.dirty = false; M.scopeConfirmed = false; M.retry = null; M.message = null; M.formEpoch++; notify(); },
+      compose() { if (M.busy) return; serial++; M.selectedId = null; M.envelope = null; M.edit = null; M.manual=false; M.dirty = false; M.scopeConfirmed = false; M.basis=null; M.basisPending=false; M.basisLabel=''; M.retry = null; M.message = null; M.formEpoch++; notify(); },
       startManual() {
         if (!editable() || M.busy) return;
         M.edit={goals:[],hard_constraints:[],scope:{agents:[],regions:[]},soft_priorities:{}};
@@ -592,7 +593,7 @@
     }
 
     global.GameDecrees = {
-      setBasis(sid, ref, pending) {controller.setBasis(sid,ref,pending);},
+      setBasis(sid, ref, pending, label) {controller.setBasis(sid,ref,pending,label);},
       select(id) {
         const s = controller.getState() || {};
         controller.setOpen(true);
@@ -679,6 +680,12 @@
           type: 'button',
           onclick: () => controller.create()
         }, '解释原文并生成草案');
+        if (state.basis) {
+          const what = state.basis.type === 'agency_report' ? '机构呈报' : '事件';
+          fieldset.append(h('div', { class: 'dd-basis' },
+            h('strong', {}, '依据' + what),
+            h('span', {}, state.basisLabel || state.basis.event_id || state.basis.report_id || '已登记记录')));
+        }
         if (originNote?.session === state.sid) fieldset.append(h('button',{type:'button',class:'dd-small',
           onclick:()=>originalDraft(originNote.id)},'取消修改，返回原案'));
         fieldset.append(ta, createButton);

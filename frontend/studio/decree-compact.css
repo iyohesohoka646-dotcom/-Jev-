@@ -284,6 +284,28 @@
   overflow-wrap: anywhere;
 }
 
+#view-decree #decreeDock .dd-basis {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 6px 9px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4a4030;
+  background: #f3ead4;
+  border: 1px solid #cfc4ab;
+  border-left: 3px solid #a97b2f;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+#view-decree #decreeDock .dd-basis strong {
+  flex: 0 0 auto;
+  color: #7a5214;
+  font-weight: 700;
+}
+
 #view-decree #decreeDock .dd-ta {
   width: 100%;
   min-height: 96px;

@@ -2,172 +2,72 @@
 
 ## 改动概述
 
-本次改动重新设计了游戏中的事件界面,使其风格与其他界面统一,并添加了事件在地图上的可视化和交互功能。
+重做值班室 CRT 的「事件」频道：统一为项目既有的深绿 CRT 配色与按钮规范，梳理信息层级，复用项目自带的事件简报 / 反应组件（`DistrictFocus.bulletin`、`MinistryInbox`、`IncidentMarkers`），并保持地图与事件视图的双向联动。
 
-## 主要改进
+## 信息结构
 
-### 1. 统一视觉风格
+页面自上而下：
 
-- 新建 `events-channel.css` 样式文件
-- 采用与游戏其他界面一致的像素风格设计
-- 使用统一的 CRT 显示器磷光绿配色方案
-- 应用像素化框架边框和电子显示屏质感
+1. **页头**：标题（`地区重大事件` / `机构呈报 · N 件待办`）、分段模式切换 `事件`（默认）| `部委来件`、`返回疆域图`
+2. **通知条**（仅在有提示时出现，红色虚线）
+3. **当前事件详情面板**（仅 `事件` 模式）：标题、摘要、`第 N 日 · 区域 · 状态` 元信息，随后是：
+   - **事件决策按钮**（主操作）：来自 `nationalBriefing.action_items` 的选项，琥珀底墨字
+   - **接通机构**：跳转地区治理智能体（`.district-call`）
+   - **据此拟令**：打开政令拟办台，并以该事件作为政令依据（basis），返回后回到事件频道
+   - **地图定位**：切换到地图并聚焦该事件的标记
+4. **机构呈报区**（仅 `部委来件` 模式）：`MinistryInbox` 组件——工具栏（显示已处理 / 机构筛选）、来件列表、详情、确认办理、服务回执
+5. **事件目录**：`事件目录 · N 条` + `展开/收起`，列表项含路线徽章（工/农/商/农—商…）、日期标题，选中项琥珀高亮
 
-**颜色调板:**
-- 主色: `--crt-phosphor` (#c8f7dc) - 磷光绿
-- 次要色: `--crt-dim` (#79a890) - 暗绿
-- 高亮: `--crt-amber` (#f2b866) - 琥珀色
-- 警示: `--crt-alert` (#ef6b57) - 警报红
+## 视觉规范
 
-### 2. 重新设计的界面元素
+- 配色沿用 CRT 变量：`--crt-phosphor` / `--crt-dim` / `--crt-amber` / `--crt-alert`，主按钮为琥珀底（`--px-amber`）+ 墨色文字（`--px-ink`），不再使用纯白按钮
+- 按钮：主操作（事件决策）36px / 0.9rem / 700；次级操作（模式切换、接通、据此拟令、地图定位、收起）30–34px / 0.86–0.88rem；全部带绿色描边或半透明底，与法令面板 `.dd-btn` 的尺寸规范对齐
+- 焦点面板左侧 3px 琥珀竖线标识当前事件；目录项选中用琥珀边框 + 内阴影；区块之间用绿色虚线分隔
+- 放大（`.duty-room.is-zoomed`）时：主操作 16px / 42px 高，次级按钮与列表行 15px / 38–42px，标题 16.8px——与频道标签换算后的物理字号（约 16px）对齐（旧版 0.72rem / 24px 的压缩规则已移除，那正是按钮字过小的原因之一）
+- 移动端（`#mobile-monitor`）：按钮 42–46px、字号 0.95–1rem；≤520px 时 38–42px、字号 0.88–0.95rem
+- 部委来件组件此前完全没有样式（`mi-*` 类无对应 CSS，白底默认控件），本次在 `events-channel.css` 中补齐了工具栏、列表、详情、确认框、回执、文本域、错误提示等全套主题样式
 
-#### 顶部导航栏
-- 清晰的像素风格框架边框
-- 模式切换标签(全部/事件/部委来件)
-- 展开/收起目录按钮
-- 返回疆域图链接
+## 地图联动
 
-#### 事件焦点面板
-- 卡片样式的事件详情展示
-- 操作按钮区域包含:
-  - **地图定位**: 跳转到地图视图并高亮事件位置
-  - **针对反应**: 打开政令拟定界面以响应事件
+- 标记渲染仍由 `IncidentMarkers.renderStudioMarkers` 负责，使用项目原生的标记语言：区域事件 = 区域虚线描边 + 半透明填充 + 圆形路线徽章；铁路事件 = 虚线线路 + 端点刻线 + 方向刻度
+- 点击地图标记 → `selectedEventId` 更新、放大、切到事件频道、渲染详情并聚焦
+- 事件详情中的「地图定位」→ 切回地图、选中并对焦对应标记
 
-#### 事件列表
-- 每个事件作为独立卡片展示
-- 包含路线代码徽章(颜色编码)
-- 事件标题和日期信息
-- 选中状态高亮显示
-- 像素风格边框和阴影效果
+## 反应流程（复用既有组件）
 
-### 3. 地图集成
+- **决策**：事件有可选项时，`.district-choices` 按钮直接调用 `window.GameUI.decideEvent(caseId, choice_id, session)`，回执由简报组件自动刷新
+- **接通机构**：`.district-call` 链接到 `/institutions/?from=studio&actor=…&call=1`
+- **据此拟令**：`.district-draft-decree` 的原链接 `/studio/?desk=event&channel=events&event=…` 作为兜底深链。事件页内点击被委托监听拦截，不整页跳转：`openEventDesk` 先 `GameDecrees.compose()`，再 `GameDecrees.setBasis(session, {type:'event', event_id}, false, 事件标题)`，随后打开政令拟办台，拟办台顶部显示「依据事件 · …」提示条。直接访问深链时由 `openEventDeskFromEntry` 在编辑器就绪后自动执行同一流程；`#decree-back` 返回时恢复事件频道与焦点，并从 URL 移除 `desk` 参数
+- 原先手写的 `handleEventResponse` 已删除：它把选项对象传给了 `GameUI.open(kind, id, fromBack)` 的第三个布尔参数，且与项目既有反应入口重复
 
-#### 事件标记显示
-- 使用 `IncidentMarkers.renderStudioMarkers` 在地图上渲染事件
-- 事件标记按类型分类:
-  - 铁路事件: 线路标记(起点-终点)
-  - 区域事件: 多边形高亮 + 圆形徽章
-  - 气象事件: 特殊图标标记
+## 文件修改
 
-#### 点击交互
-- 点击地图上的事件标记 → 自动切换到事件频道
-- 显示该事件的详细信息
-- 焦点自动定位到事件详情面板
+- `frontend/studio/studio.js`
+  - 事件页模式收敛为 `事件` / `部委来件` 两档，默认 `事件`
+  - `ensureEventsPageChrome()`：新增焦点面板包裹、目录标题行、地图定位按钮；移除手写反应按钮
+  - `renderEventsChannel()`：标题随模式变化、区块显隐、目录标题与收起状态
+  - 删除 `handleEventResponse()`
+- `frontend/studio/events-channel.css`
+  - 重写为事件页唯一样式来源（页头、分段控件、焦点面板、简报排版、目录、空态）
+  - 新增部委来件 `mi-*` 组件全套样式
+  - 放大 / 移动端 / 窄屏三档尺寸覆盖
+- `frontend/atlas/district-focus.css`
+  - 删除重复的 `#events-page` 规则块（原先加载顺序更靠后、会覆盖事件页样式，导致模式按钮字号被压小）；保留共享的 `.district-bulletin` / 焦点条 / 地图标记样式
+- `frontend/decree.js`
+  - `setBasis(sid, ref, pending, label)` 增加来源标签参数并触发重绘；`compose()` 清理残留依据；起草界面渲染「依据事件 · …」提示条
+- `frontend/studio/decree-compact.css`
+  - 新增 `.dd-basis` 拟办依据提示条样式（纸面配色 + 左侧琥珀竖条）
 
-### 4. 事件响应功能
+## 验证记录
 
-新增 `handleEventResponse` 函数:
-```javascript
-function handleEventResponse(eventId) {
-  // 找到事件详情
-  const ev = events.find(item => item.id === eventId);
-  
-  // 打开政令拟定界面,预填事件上下文
-  window.GameUI.open('decree', null, {
-    eventId: eventId,
-    context: `针对事件: ${ev.title}`,
-    prefillNote: `响应事件【${ev.title}】`
-  });
-}
-```
-
-用户可以直接对事件做出响应,通过拟定政令来处理。
-
-### 5. 响应式设计
-
-#### 普通视图
-- 字体大小: 7.5-10px (clamp)
-- 按钮最小高度: 16-18px
-- 间距: 2-4px
-
-#### 移动端视图
-- 字体大小放大至 12-13px
-- 按钮最小高度: 32-36px
-- 增大间距至 4-6px
-- 更大的可点击区域
-
-#### Zoomed/Near 状态
-- 超小字体: 6.5-7.5px
-- 超小按钮: 14px
-- 紧凑间距: 1-2px
-
-## 文件修改清单
-
-### 新增文件
-- `frontend/studio/events-channel.css` - 事件频道专用样式
-
-### 修改文件
-- `frontend/studio/index.html` - 引入新样式文件
-- `frontend/studio/studio.js` - 更新事件渲染逻辑:
-  - 修改 `ensureEventsPageChrome()` - 添加响应按钮
-  - 修改 `renderEventsChannel()` - 显示响应按钮
-  - 新增 `handleEventResponse()` - 处理事件响应
-  - 修改 `renderMap()` 中的事件标记点击回调
-
-## 技术细节
-
-### 事件数据流
-
-1. **数据提取**: `IncidentMarkers.extractEvents(vm)` 从游戏状态提取事件
-2. **地图渲染**: `IncidentMarkers.renderStudioMarkers()` 在地图 SVG 上渲染标记
-3. **事件选择**: 点击标记 → 更新 `state.selectedEventId`
-4. **详情显示**: `renderEventsChannel()` 渲染事件详情和列表
-5. **焦点管理**: `focusSelectedEventDetail()` 自动聚焦选中事件
-
-### 状态管理
-
-```javascript
-state = {
-  selectedEventId: null,         // 当前选中的事件ID
-  selectedRegionId: null,         // 当前选中的区域ID
-  channel: 'map',                 // 当前频道
-  topic: 'terrain',              // 地图专题
-  zoomed: false                   // 是否放大显示
-}
-```
-
-### 事件类型识别
-
-通过 `IncidentMarkers.getRouteInfo()` 获取事件的:
-- 路线代码 (routeCode)
-- 区域文本 (regionText)
-- 时间标签 (tickPart)
-- 颜色调板 (palette)
-
-## 用户体验改进
-
-1. **视觉一致性**: 事件界面现在与地图、财政、三区等其他频道保持一致的视觉风格
-
-2. **直接操作**: 
-   - 从地图直接点击事件查看详情
-   - 从事件详情直接跳转到地图位置
-   - 从事件详情直接拟定响应政令
-
-3. **信息层级**: 
-   - 顶层: 频道导航和模式切换
-   - 中层: 当前选中事件的详细信息和操作
-   - 底层: 所有事件的列表目录
-
-4. **状态反馈**:
-   - 选中状态明确高亮
-   - 可定位的事件显示定位按钮
-   - 操作按钮根据上下文动态显示/隐藏
-
-## 下一步建议
-
-1. **事件筛选**: 添加按类型、区域、时间筛选事件的功能
-2. **事件详情扩展**: 显示更多事件元数据(影响范围、严重程度等)
-3. **历史记录**: 实现事件历史查看功能
-4. **通知系统**: 新事件到达时的视觉/音频提示
-5. **批量操作**: 支持同时处理多个相关事件
-
-## 测试要点
-
-- [ ] 地图上能正确显示事件标记
-- [ ] 点击标记能切换到事件详情
-- [ ] 地图定位按钮功能正常
-- [ ] 针对反应按钮能打开政令界面
-- [ ] 事件列表滚动流畅
-- [ ] 选中状态视觉反馈明确
-- [ ] 移动端响应式布局正常
-- [ ] Zoom状态下界面元素缩放正确
+- 地图标记点击 → 事件频道选中对应事件 ✓
+- 地图定位 → 返回地图并聚焦标记 ✓
+- 模式切换：`事件` ↔ `部委来件`，焦点面板 / 目录 / 来件区显隐正确 ✓
+- 目录项点击切换选中事件，详情同步更新 ✓
+- 据此拟令 → 政令拟办台（事件 basis + 依据提示条）→ 返回恢复事件频道与焦点 ✓
+- `?desk=event&event=…` 深链 → 编辑器就绪后自动打开拟办台 ✓
+- 事件页内点击据此拟令 → 原地打开拟办台、URL 不跳转 ✓
+- 返回后 URL 移除 `desk` 参数，频道回到事件并保留选中 ✓
+- 放大态按钮字号 15–16px、列表行 42px，与频道标签观感一致 ✓
+- `node --test tests/node_frontend.mjs tests/node_decree_frontend.mjs`：20/20 通过
+- `node --test tests/node_regional_events.mjs`：1/1 通过

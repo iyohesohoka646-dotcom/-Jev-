@@ -43,7 +43,7 @@
       let consumedDeepLinkSession = false;
       let missingEventId = null;
       let eventsDirectoryCollapsed = false;
-      let eventsViewMode = 'all';
+      let eventsViewMode = 'events';
       state.selectedRegionId = Object.hasOwn(ANCHORS, requestedRegion) ? requestedRegion : null;
       state.selectedEventId = null;
       const focusHost = document.getElementById('studio-focus-host');
@@ -325,21 +325,15 @@
         }
       }
 
-      function handleEventResponse(eventId) {
-        if (!eventId) return;
-        // Find event details
-        const events = window.IncidentMarkers ? window.IncidentMarkers.extractEvents(state.vm) : [];
-        const ev = events.find(item => item.id === eventId);
-        if (!ev) return;
-
-        // Open decree screen with pre-filled context
-        if (typeof window.GameUI === 'object' && typeof window.GameUI.open === 'function') {
-          window.GameUI.open('decree', null, {
-            eventId: eventId,
-            context: `针对事件: ${ev.title || '重大事件'}`,
-            prefillNote: `响应事件【${ev.title || '未命名事件'}】(${ev.tick ? '第'+ev.tick+'日' : ''})`
-          });
+      function openEventDesk(eventId, trigger) {
+        if (!eventId || !state.vm.ready || !window.GameDecrees) return false;
+        if (typeof window.GameDecrees.compose !== 'function' || !window.GameDecrees.compose()) return false;
+        if (typeof window.GameDecrees.setBasis === 'function' && state.vm.sessionId) {
+          const events = window.IncidentMarkers?.extractEvents ? window.IncidentMarkers.extractEvents(state.vm) : [];
+          const ev = events.find(item => item.id === eventId);
+          window.GameDecrees.setBasis(state.vm.sessionId, { type: 'event', event_id: eventId }, false, ev ? ev.title : '');
         }
+        return openDesk(trigger || null);
       }
 
       const ministryInboxHost = document.createElement('div');
@@ -383,7 +377,6 @@
         modeTabsEl.setAttribute('aria-label', '事件屏视图切换');
 
         const modeDefs = [
-          { mode: 'all', label: '全部' },
           { mode: 'events', label: '事件' },
           { mode: 'ministry', label: '部委来件' }
         ];
@@ -435,8 +428,6 @@
         focusPanelEl.setAttribute('aria-label', '当前事件详情与办理');
         focusPanelEl.append(eventsBulletin.host);
 
-        const detailActionsEl = document.createElement('div');
-        detailActionsEl.className = 'events-detail-actions';
         const locateBtn = document.createElement('button');
         locateBtn.type = 'button';
         locateBtn.className = 'events-locate-btn';
@@ -445,23 +436,26 @@
         locateBtn.addEventListener('click', () => {
           if (currentLocatableEvent) locateEventOnMap(currentLocatableEvent);
         });
-
-        const respondBtn = document.createElement('button');
-        respondBtn.type = 'button';
-        respondBtn.className = 'events-respond-btn';
-        respondBtn.textContent = '针对反应';
-        respondBtn.hidden = true;
-        respondBtn.addEventListener('click', () => {
-          if (state.selectedEventId) handleEventResponse(state.selectedEventId);
+        const bulletinActions = eventsBulletin.host.querySelector('.district-actions');
+        (bulletinActions || focusPanelEl).append(locateBtn);
+        eventsBulletin.host.addEventListener('click', (e) => {
+          const link = e.target.closest('.district-draft-decree');
+          if (!link || link.hidden) return;
+          const eventId = link.dataset.eventId || state.selectedEventId;
+          if (openEventDesk(eventId, link)) e.preventDefault();
         });
-
-        detailActionsEl.append(locateBtn, respondBtn);
-        focusPanelEl.append(detailActionsEl);
 
         const ministrySectionEl = document.createElement('section');
         ministrySectionEl.className = 'events-ministry-section';
         ministrySectionEl.setAttribute('aria-label', '部委来件');
         ministrySectionEl.append(ministryInboxHost);
+
+        const dirHeadEl = document.createElement('div');
+        dirHeadEl.className = 'events-directory-head';
+        dirHeadEl.hidden = true;
+        const dirTitleEl = document.createElement('h3');
+        dirTitleEl.className = 'events-directory-title';
+        dirHeadEl.append(dirTitleEl, toggleDirBtn);
 
         const dirWrapEl = document.createElement('div');
         dirWrapEl.className = 'events-directory-wrap';
@@ -474,7 +468,7 @@
         emptyEl.hidden = true;
         dirWrapEl.append(listEl, emptyEl);
 
-        eventsPage.replaceChildren(headEl, noticeEl, focusPanelEl, ministrySectionEl, dirWrapEl);
+        eventsPage.replaceChildren(headEl, noticeEl, focusPanelEl, ministrySectionEl, dirHeadEl, dirWrapEl);
         eventsChrome = {
           headEl,
           titleEl,
@@ -484,8 +478,9 @@
           noticeEl,
           focusPanelEl,
           locateBtn,
-          respondBtn,
           ministrySectionEl,
+          dirHeadEl,
+          dirTitleEl,
           dirWrapEl,
           listEl,
           emptyEl
@@ -682,7 +677,7 @@
 
         chrome.titleEl.textContent = eventsViewMode === 'ministry'
           ? `机构呈报 · ${pendingReports} 件待办`
-          : eventsViewMode === 'all' ? '政务动态' : `地区事件 · ${events.length} 条`;
+          : '地区重大事件';
 
         for (const [mode, btn] of chrome.modeBtns.entries()) {
           const selected = mode === eventsViewMode;
@@ -693,7 +688,8 @@
         chrome.toggleDirBtn.hidden = events.length === 0 || eventsViewMode === 'ministry';
         if (events.length > 0) {
           chrome.toggleDirBtn.setAttribute('aria-expanded', String(!eventsDirectoryCollapsed));
-          chrome.toggleDirBtn.textContent = eventsDirectoryCollapsed ? `展开目录 (${events.length})` : '收起目录';
+          chrome.toggleDirBtn.textContent = eventsDirectoryCollapsed ? `展开 (${events.length})` : '收起';
+          chrome.dirTitleEl.textContent = `事件目录 · ${events.length} 条`;
         }
 
         chrome.backAtlasLink.href = atlasDestination(state.topic, state.selectedRegionId, currentEv ? currentEv.id : null);
@@ -713,19 +709,11 @@
           delete chrome.locateBtn.dataset.locateEventId;
         }
 
-        // Show respond button for events that need action
-        const canRespond = Boolean(currentEv && currentEv.id);
-        chrome.respondBtn.hidden = !canRespond;
-        if (canRespond) {
-          chrome.respondBtn.dataset.respondEventId = currentEv.id;
-        } else {
-          delete chrome.respondBtn.dataset.respondEventId;
-        }
-
         const showEventsSection = eventsViewMode !== 'ministry';
         const showMinistrySection = eventsViewMode !== 'events';
-        chrome.focusPanelEl.hidden = !showEventsSection;
+        chrome.focusPanelEl.hidden = !showEventsSection || !currentEv;
         chrome.ministrySectionEl.hidden = !showMinistrySection;
+        chrome.dirHeadEl.hidden = !showEventsSection || events.length === 0;
         if (!showEventsSection) chrome.dirWrapEl.hidden = true;
 
         if (showEventsSection) {
@@ -1191,10 +1179,22 @@
         renderMap();
       }
 
+      let entryEventDeskHandled = false;
+      function openEventDeskFromEntry(){
+        if (entryEventDeskHandled || entryQuery.get('desk') !== 'event' || !state.vm.ready) return;
+        const eventId = entryQuery.get('event');
+        if (!eventId) return;
+        const events = window.IncidentMarkers?.extractEvents ? window.IncidentMarkers.extractEvents(state.vm) : [];
+        if (!events.some(ev => ev.id === eventId)) return;
+        state.selectedEventId = eventId;
+        entryEventDeskHandled = openEventDesk(eventId, null);
+      }
       function enterReportDesk(){
         reportDesk.update(state.vm, id => id ? openDesk(null, id) : window.GameDecrees?.compose() && openDesk(null));
+        openEventDeskFromEntry();
       }
       window.addEventListener('decree-editor-ready',enterReportDesk);
+      window.addEventListener('decree-editor-ready',openEventDeskFromEntry);
       const deskState={anchor:null,trigger:null,returnChannel:(entryQuery.get('desk')==='event' && entryQuery.get('channel')==='events') ? 'events' : null};
       function getDock(){return document.getElementById('decreeDock');}
   function ensureAnchor(dock) {
@@ -1236,7 +1236,7 @@
         const dock=getDock();
         if(!dock || !window.GameDecrees || !state.vm.ready)return false;
         ensureAnchor(dock);deskState.trigger=trigger;
-        deskState.returnChannel=(state.channel==='events' || (entryQuery.get('desk')==='event' && entryQuery.get('channel')==='events')) ? 'events' : null;
+        deskState.returnChannel=(state.channel==='events' || entryQuery.get('desk')==='event') ? 'events' : null;
         document.getElementById('decree-screen-slot').appendChild(dock);
         dock.hidden=false;setZoom(true);setChannel('decree');window.GameDecrees.select(id);
         document.getElementById('decree-back').focus({preventScroll:true});
@@ -1247,6 +1247,14 @@
         if(reportDesk.back())return;
         const backToEvents = deskState.returnChannel === 'events';
         deskState.returnChannel = null;
+        if (entryQuery.get('desk') === 'event') {
+          entryEventDeskHandled = true;
+          const address = new URL(location.href);
+          if (address.searchParams.has('desk')) {
+            address.searchParams.delete('desk');
+            history.replaceState(history.state, '', address);
+          }
+        }
         if (backToEvents) {
           setChannel('events');
           renderEventsChannel();
