@@ -409,6 +409,12 @@ function Kernel.get_player_report(options)
   return JSON.encode(report)
 end
 
+-- Player-facing event closure. It records the response and never invents a
+-- module-specific execution result; module choices keep their own command path.
+function Kernel.resolve_world_event(event_id, resolution)
+  return JSON.encode(require('world.national_briefing').resolve(W,event_id,as_table(resolution)))
+end
+
 function Kernel.get_trace(query, agent_id)
   return JSON.encode(Reports.trace(W, as_table(query), agent_id))
 end
@@ -437,7 +443,7 @@ end
 local mutating={'reset','begin_decision','end_decision','submit_decree','confirm_decree',
   'apply_decision','counter_proposal','arbitrate_proposal','propose_credit','confirm_credit',
   'repay_credit','enqueue_player_command','set_paused','step_tick','assign_office',
-  'amend_decree','repeal_decree','wake_agent','generate_candidates'}
+  'resolve_world_event','amend_decree','repeal_decree','wake_agent','generate_candidates'}
 for _,name in ipairs(mutating) do
   local key,original=name,Kernel[name]
   Kernel[key]=function(...)

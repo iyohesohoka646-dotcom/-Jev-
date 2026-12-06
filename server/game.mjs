@@ -230,6 +230,34 @@ export class Game {
     return reply;
   }
 
+  async applyEventResolution(basis, decree) {
+    if (!basis || basis.type !== 'event' || typeof basis.event_id !== 'string') return null;
+    try {
+      const result = await this.kernel.call('resolve_world_event', basis.event_id, {
+        decree_id: decree.id, text: decree.raw_text, source: 'decree',
+      });
+      return result?.ok ? result : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async resolveEvent(data, commandId) {
+    check(typeof data.event_id === 'string' && data.event_id.length > 0 && data.event_id.length <= 128,
+      '事件处置需要有效的 event_id');
+    check(Object.keys(data).every(key => ['session_id','command_id','event_id','text','source','decree_id'].includes(key)),
+      '事件处置含不支持的字段');
+    check(this.nationalBriefing?.news.some(row => row.id === data.event_id), '该事件不在当前地区简报内');
+    const result = await this.kernel.call('resolve_world_event', data.event_id, {
+      ...(typeof data.decree_id === 'string' ? { decree_id: data.decree_id } : {}),
+      ...(typeof data.text === 'string' ? { text: data.text } : {}),
+      ...(typeof data.source === 'string' ? { source: data.source } : {}),
+    });
+    check(result?.ok, result?.reason || '事件处置失败');
+    await this.refresh();
+    return {ok:true, queued:false, event_id:data.event_id, resolution:result.resolution};
+  }
+
   async decideEvent(data, commandId) {
     check(typeof data.session_id === 'string' && typeof data.command_id === 'string' &&
       Object.keys(data).every(k => ['session_id','command_id','case_id','choice_id'].includes(k)), '事件办理只接受本局案件和选项');
@@ -309,8 +337,23 @@ export class Game {
     const decree = this.decrees.get(id);
     if (!decree) throw new RequestError(404, '找不到该政令');
     const stored = this.drafts.confirmable(id, draftRevision);
-    const parsed = interpretationOf(stored, this.dictionary, this.decrees);
-    const validation = await this.kernel.call('validate_decree', id, parsed);
+    let parsed = interpretationOf(stored, this.dictionary, this.decrees);
+    let validation = await this.kernel.call('validate_decree', id, parsed);
+    if (!validation.ok) {
+      // The player's text is always deliverable. If a structured clause cannot
+      // pass the kernel, issue the original as an intent directive instead of
+      // turning the drafting screen into a dead end.
+      parsed = { goals: [], scope: { agents: [], regions: [] }, hard_constraints: [], soft_priorities: {} };
+      validation = await this.kernel.call('validate_decree', id, parsed);
+      const entry = this.drafts.items.get(id);
+      if (entry) {
+        entry.intent_only = true;
+        entry.diagnostics = [...entry.diagnostics.filter(item => item.code !== 'intent_only'), {
+          code: 'lua_fallback', level: 'info', field: 'interpretation',
+          message: '结构化条款未通过内核校验，已按原文作为施政意图签发，由 Jev 判断。',
+        }];
+      }
+    }
     if (!validation.ok) throw new RequestError(400, '草案已不满足当前规则：' + validation.reason);
     const result = await this.kernel.call('enqueue_player_command', {
       type: 'confirm_decree', decree_id: id, interpretation: parsed, command_id: commandId,
@@ -322,6 +365,7 @@ export class Game {
       this.queued.set(id, { command_id: commandId });
     } else {
       this.activate(decree, result);
+      await this.applyEventResolution(this.drafts.items.get(id)?.basis, decree);
     }
     await this.refresh({ decrees: true });
     return { ...result, draft_id: id, draft_revision: draftRevision };
@@ -340,8 +384,10 @@ export class Game {
         const id = reply.decree_id ?? [...this.queued].find(([, v]) => v.command_id && v.command_id === reply.command_id)?.[0];
         const decree = this.decrees.get(id);
         if (!decree) continue; // Other player commands share this queue.
-        if (reply.ok) this.activate(decree, reply);
-        else {
+        if (reply.ok) {
+          this.activate(decree, reply);
+          await this.applyEventResolution(this.drafts.items.get(id)?.basis, decree);
+        } else {
           decree.status = 'draft';
           decree.error = reply.reason;
         }

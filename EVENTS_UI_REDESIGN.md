@@ -71,3 +71,10 @@
 - 放大态按钮字号 15–16px、列表行 42px，与频道标签观感一致 ✓
 - `node --test tests/node_frontend.mjs tests/node_decree_frontend.mjs`：20/20 通过
 - `node --test tests/node_regional_events.mjs`：1/1 通过
+
+## 事件解决与硬干预
+
+- 事件详情沿用 `action_items` 的办理按钮；新增罢工“行政拨款”选项，展示本案尚欠金额，执行时从国库实际转账给工业区工人，扣减可用资金并解除罢工。
+- 有结构化办理选项的事件不显示“标记已解决”，避免绕过实际处置；铁路、粮食、财政等已有拨款或批准/暂缓选项继续使用原账本路径。
+- 没有专门选项的来报显示“标记已解决”，调用 `/api/national-events/resolve`，Lua 写入 `resolved`、`resolution` 和 `world_event_resolved`，同一事件只记录一次。
+- “据此拟令”签发后自动解决来源事件；事件详情显示“第 N 日 · 已解决 · 政令#xxx”，目录项追加“已解决”，后续刷新不会重新打开。

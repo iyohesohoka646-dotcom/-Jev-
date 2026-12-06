@@ -13,8 +13,15 @@ end
 local function state(w)
   w.national_briefing=w.national_briefing or {enabled=true,disabled_families={},seen={},accepted={},recipients={},last_incident={},cooldown_ticks=30}
   local s=w.national_briefing
-  s.admitted=s.admitted or {}; s.public_rows=s.public_rows or {}
+  s.admitted=s.admitted or {}; s.public_rows=s.public_rows or {}; s.resolutions=s.resolutions or {}
   return s
+end
+local function stamp(w,row)
+  if type(row)~='table' then return row end
+  local out=copy(row)
+  local rec=out.id and state(w).resolutions[out.id]
+  if rec then out.resolved=true; out.resolution=copy(rec); out.resolved_tick=rec.tick end
+  return out
 end
 -- Organization jurisdiction is authoritative; row actor/region/wakes grant nothing.
 function M.in_scope(w,e,viewer)
@@ -75,13 +82,14 @@ function M.project(w,e,viewer)
   if Evidence.is_public(e.family) or s.public_rows[e.id] or s.accepted[e.id] then
     local public=s.accepted[e.id]
     if public and s.enabled and not s.disabled_families[public.family] and M.in_scope(w,public,viewer) then
-      return copy(public)
+      return stamp(w,public)
     end
     return nil
   end
   if viewer=='player_leader' then
-    if M.governance(w,e) then return copy(e) end
-    return s.enabled and not s.disabled_families[e.family] and copy(s.accepted[e.id]) or nil
+    if M.governance(w,e) then return stamp(w,e) end
+    local accepted=s.enabled and not s.disabled_families[e.family] and s.accepted[e.id] or nil
+    return accepted and stamp(w,accepted) or nil
   end
   if not w.agents[viewer] then return nil end
   local p=Authority.get_visibility_profile(w,viewer)
@@ -89,18 +97,18 @@ function M.project(w,e,viewer)
   for _,id in ipairs(s.recipients[e.id] or {}) do if id==viewer then party=true end end
   if e.visibility=='private' and not party then return nil end
   if e.family=='warehouse_reporting' and not party then return nil end
-  if party then return copy(e) end
+  if party then return stamp(w,e) end
   if e.ledger_id then
     for _,receipt in ipairs(w.ledger.entries) do
       if receipt.id==e.ledger_id and receipt.visibility=='private' then return nil end
     end
   end
   if M.governance(w,e) then
-    if not e.decree_id or require('world.reports').decree_visible(w,w.decrees.by_id[e.decree_id],viewer) then return copy(e) end
+    if not e.decree_id or require('world.reports').decree_visible(w,w.decrees.by_id[e.decree_id],viewer) then return stamp(w,e) end
   end
   for _,rid in ipairs(p.regions) do
-    if e.region==rid or e.region=='all' then return copy(e) end
-    for _,affected in ipairs(e.affected_regions or {}) do if rid==affected then return copy(e) end end
+    if e.region==rid or e.region=='all' then return stamp(w,e) end
+    for _,affected in ipairs(e.affected_regions or {}) do if rid==affected then return stamp(w,e) end end
   end
   return nil
 end
@@ -109,10 +117,41 @@ function M.filter(w,events,viewer)
   for _,e in ipairs(events) do local row=M.project(w,e,viewer); if row then out[#out+1]=row end end
   return array(out)
 end
+-- Record a player response without inventing a module-specific decision. The
+-- original event row is stamped for the UI, and the resolution remains part of
+-- the same session so later refreshes cannot silently reopen it.
+function M.resolve(w,event_id,resolution)
+  if type(event_id)~='string' or event_id=='' or #event_id>128 then return {ok=false,reason='invalid_event_id'} end
+  local s=state(w)
+  local row=s.accepted[event_id]
+  if not row then
+    for _,e in ipairs(w.world_events.feed or {}) do if e.id==event_id then row=e; break end end
+  end
+  if not row then return {ok=false,reason='unknown_event'} end
+  local old=s.resolutions[event_id]
+  if old then return {ok=true,idempotent_hit=true,event_id=event_id,resolution=copy(old)} end
+  resolution=type(resolution)=='table' and resolution or {}
+  local rec={tick=w.tick,
+    decree_id=type(resolution.decree_id)=='string' and resolution.decree_id or nil,
+    text=type(resolution.text)=='string' and resolution.text or '玩家标记处置完成',
+    source=type(resolution.source)=='string' and resolution.source or 'player'}
+  s.resolutions[event_id]=rec
+  w.events[#w.events+1]={id=string.format('evt_%03d_%03d',w.tick,#w.events+1),
+    tick=w.tick,date=w.date,type='world_event_resolved',sender='player_leader',
+    event_id=event_id,decree_id=rec.decree_id,
+    summary='事件已处置：'..tostring(row.title or row.summary or event_id)}
+  return {ok=true,event_id=event_id,resolution=copy(rec)}
+end
 function M.report(w)
   local news=M.filter(w,w.world_events.feed,'player_leader')
   local recent={}; for i=math.max(1,#news-49),#news do recent[#recent+1]=news[i] end
   local items={}; local runtime=require('world.event_runtime')
+  local resolved_cases={}
+  local state_now=state(w)
+  for event_id in pairs(state_now.resolutions) do
+    local row=state_now.accepted[event_id]
+    if row and row.incident_id then resolved_cases[row.incident_id]=true end
+  end
   -- Runtime owns fixed choices and legality. Only accepted incidents enter this view.
   if type(runtime.national_views)=='function' then
     local views=runtime.national_views(w) or {}
@@ -122,7 +161,7 @@ function M.report(w)
       for family in pairs(s.admitted[item.case_id] or {}) do
         if s.enabled and not s.disabled_families[family] then admitted=true end
       end
-      if admitted and type(item.choices)=='table' then
+      if admitted and not resolved_cases[item.case_id] and type(item.choices)=='table' then
         local choices={}
         for _,c in ipairs(item.choices) do
           if type(c.choice_id)=='string' and type(c.label)=='string' then choices[#choices+1]={choice_id=c.choice_id,label=c.label} end

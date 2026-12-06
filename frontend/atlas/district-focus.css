@@ -158,6 +158,9 @@
 .district-calls,.district-choices {display:flex;flex-wrap:wrap;gap:.3em;margin-top:.3em}
 .district-call,.district-choices button {display:inline-flex;align-items:center;min-height:28px;padding:.15em .45em;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .district-choices button {min-height:28px;background:var(--df-choice-bg,var(--px-amber,var(--atlas-focus,var(--atlas-paper))));color:var(--df-choice-fg,var(--px-ink,var(--atlas-ink)));border-color:var(--df-ctrl-bd,var(--px-hull,var(--atlas-paper-edge)))}
+.district-resolve {display:inline-flex;align-items:center;min-height:28px;padding:.15em .45em;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.district-resolve:disabled {opacity:.55;cursor:default}
+.district-event.is-resolved small {opacity:.65}
 .district-bulletin [hidden],.district-receipt:empty,.district-calls:empty,.district-choices:empty {display:none!important}
 .district-event small {opacity:.85}
 @media(max-width:560px){

@@ -244,7 +244,10 @@
     const actions = el('div', 'district-actions');
     const draftDecree = el('a', 'district-draft-decree', '据此拟令');
     draftDecree.hidden = true;
-    actions.append(draftDecree);
+    const resolveBtn = el('button', 'district-resolve', '标记已解决');
+    resolveBtn.type = 'button';
+    resolveBtn.hidden = true;
+    actions.append(draftDecree, resolveBtn);
     host.append(heading, picker, card, status, choices, calls, actions);
     let vm, region, topic, eventId, signature;
     let callOpts = {};
@@ -265,6 +268,8 @@
       const missingRequestedEvent = Boolean(preferredId && !rows.some(item => item.id === preferredId));
       const row = preferredId ? (rows.find(item => item.id === preferredId) || null) : (rows[0] || null);
       eventId = row ? row.id : (missingRequestedEvent ? preferredId : null);
+      const resolved = Boolean(row && (row.resolved || row.resolution ||
+        ['resolved', 'closed', 'completed', 'settled'].includes(String(row.status || '').toLowerCase())));
       const brief = (vm && vm.nationalBriefing) || {};
       const caseId = row?.incident_id;
       const session = vm && vm.sessionId;
@@ -277,10 +282,10 @@
         action?.resolved ||
         ['closed', 'resolved', 'completed', 'settled'].includes(String(action?.status || '').toLowerCase())
       );
-      const closed = explicitlyClosed || (!options.length && Boolean(receipt?.status === 'applied' || receipt?.closed || receipt?.resolved));
+      const closed = resolved || explicitlyClosed || (!options.length && Boolean(receipt?.status === 'applied' || receipt?.closed || receipt?.resolved));
       const request = caseId ? requestStates.get(caseId) : null;
       if (request?.queued && (queued || JSON.stringify(receipt) !== JSON.stringify(request.receipt))) requestStates.delete(caseId);
-      const pending = caseId ? requestStates.get(caseId) : null;
+      const pending = (caseId && requestStates.get(caseId)) || (row && requestStates.get(row.id)) || null;
       const busy = Boolean(!vm || vm.busy || !vm.ready || vm.offline || !session || pending?.waiting || pending?.queued || queued);
       const effectiveRegion = (row && Array.isArray(row.affected_regions) && row.affected_regions.includes(region))
         ? region
@@ -321,7 +326,7 @@
         (region && validRegionIds.includes(region) ? region : '');
       const srcQuery = new URLSearchParams(location.search);
       const hasAtlasOrigin = opts.origin === 'atlas' || srcQuery.get('origin') === 'atlas';
-      const canDraftDecree = Boolean(row && typeof row.id === 'string' && row.id.trim() && !missingRequestedEvent);
+      const canDraftDecree = Boolean(row && typeof row.id === 'string' && row.id.trim() && !missingRequestedEvent && !resolved);
       let decreeHref = '';
       if (canDraftDecree) {
         const dq = new URLSearchParams();
@@ -336,7 +341,7 @@
         decreeHref = '/studio/?' + dq.toString();
       }
       const rowKey = row ? [row.id, row.tick, row.title, row.summary, row.assessment, ...(row.affected_regions || [])].join('|') : '';
-      const next = JSON.stringify([session, region, effectiveRegion, topic, activeChannel, brief.available, rowKey, missingRequestedEvent, regionLabels, options, agents, receipt, queued, closed, pending, busy, opts.origin || '', decreeHref]);
+      const next = JSON.stringify([session, region, effectiveRegion, topic, activeChannel, brief.available, rowKey, missingRequestedEvent, regionLabels, options, agents, receipt, queued, closed, pending, busy, resolved, row?.resolution, opts.origin || '', decreeHref]);
       if (signature === next) return;
       signature = next;
       if (isEventsChannel) {
@@ -357,6 +362,7 @@
       if (row) picker.value = row.id;
       card.hidden = !row;
       card.dataset.eventId = row?.id || '';
+      card.classList.toggle('is-resolved', resolved);
       title.textContent = row?.title || '';
       summary.textContent = row?.summary || '';
       const assessment = {observed:'已观测', expected:'预期影响'}[row?.assessment];
@@ -429,7 +435,15 @@
       }
       const resultText = receipt ? `第 ${receipt.tick} 日回执：${receipt.status === 'applied' ? '已执行' : '已拒绝'}${receipt.reason ? ' · ' + receipt.reason : ''}` : '';
       const activeStatusText = [pending?.waiting ? '正在提交' : queued || pending?.queued ? '已排队，等待执行回执' : pending?.message, resultText].filter(Boolean).join(' · ');
-      if (activeStatusText) {
+      const resolutionRef = row?.resolution?.decree_id
+        ? (window.GameText?.reference?.(row.resolution.decree_id, '政令') || '政令')
+        : '';
+      const resolvedText = resolved
+        ? [`第 ${row?.resolution?.tick ?? row?.tick ?? '—'} 日`, '已解决', resolutionRef].filter(Boolean).join(' · ')
+        : '';
+      if (resolvedText) {
+        status.textContent = resolvedText;
+      } else if (activeStatusText) {
         status.textContent = activeStatusText;
       } else if (missingRequestedEvent) {
         status.textContent = '这份来报已不在本期';
@@ -444,6 +458,26 @@
         draftDecree.hidden = true;
         draftDecree.removeAttribute('href');
         delete draftDecree.dataset.eventId;
+      }
+      const canResolve = Boolean(row && !resolved && !missingRequestedEvent && !options.length && session &&
+        typeof window.GameUI?.resolveEvent === 'function');
+      resolveBtn.hidden = !canResolve;
+      resolveBtn.disabled = busy;
+      if (canResolve) {
+        resolveBtn.dataset.eventId = row.id;
+        resolveBtn.onclick = async () => {
+          if (!resolveBtn.isConnected || resolveBtn.disabled || resolved || vm.sessionId !== session) return;
+          requestStates.set(row.id, { waiting: true });
+          render();
+          let result;
+          try { result = await window.GameUI.resolveEvent(row.id, session); } catch (_) { /* keep the current row for retry */ }
+          if (session !== vm.sessionId) return;
+          requestStates.set(row.id, { message: result?.ok ? '已记录处置，正在刷新简报' : '处置未完成，请重试' });
+          render();
+        };
+      } else {
+        delete resolveBtn.dataset.eventId;
+        resolveBtn.onclick = null;
       }
     }
     picker.onchange = () => {

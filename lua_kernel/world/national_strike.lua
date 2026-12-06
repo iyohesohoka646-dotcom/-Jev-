@@ -8,10 +8,15 @@ local sectors = {
   {key='wage1',region='industrial',facility='fac_state_factory',payer='soe_enterprise',receiver='class_workers',due=12}
 }
 local choices={observe='观察：维持有限停工，等待原通道补薪或期限结束',
-  coordinate='工业区劳动协调协议：两班能力降至35%，再两班65%，随后恢复；不自动清欠'}
+  coordinate='工业区劳动协调协议：两班能力降至35%，再两班65%，随后恢复；不自动清欠',
+  pay_arrears='行政拨款：由国库专项补发本案欠薪，直接解除罢工'}
 local function no(s) return {ok=false,reason=s} end
 local function actor(a) return type(a)=='table' and a.id or a end
 local function enabled(w) return w.national_strike and w.national_strike.enabled~=false end
+local function arrears(c)
+  local debt=c and c.debts and c.debts[1]
+  return debt and math.max(0,tonumber(debt.amount) or 0) or 0
+end
 function M.init(w)
   if not w.national_strike then
     w.national_strike={enabled=true,last_tick=w.tick,clock=0,serial=0,bad=0,cooldown=0,used={},cases={}}
@@ -93,6 +98,7 @@ local function evidence(w,c)
       receipt_verified=e~=nil and e.status=='COMMITTED',tick=w.tick}
   end
   return {outstanding_total=debt,scheduled_monthly_total=12,affected_sector_count=1,
+    treasury_cost=arrears(c),
     covered_region_population=pop,population_label='涉及地区覆盖人口，非罢工参加人数',
     realized_outputs=output,next_shift_factor=c==w.national_strike.case and M.factor(w,sectors[1].facility) or 1,
     next_shift_assessment='expected',realized_outputs_assessment='observed',
@@ -178,8 +184,31 @@ function M.command(w,cmd,emit)
   end
   local s=w.national_strike; local c=s.case
   if not c or c.id~=cmd.case_id or c.status~='ACTIVE' then return no('case_closed_or_unknown') end
-  if c.coordinated or (cmd.choice_id=='observe' and c.observed) then return no('choice_already_applied') end
+  if c.paid_by_treasury or (cmd.choice_id=='coordinate' and c.coordinated)
+    or (cmd.choice_id=='observe' and c.observed) then return no('choice_already_applied') end
   if cmd.choice_id=='coordinate' and c.ends-s.clock<=4 then return no('too_late_to_coordinate') end
+  if cmd.choice_id=='pay_arrears' then
+    local amount=arrears(c)
+    if amount<=0 then return no('no_outstanding_arrears') end
+    local ok,ref=A.check_permission(w,'player_leader','resource_transfer','national_treasury')
+    if not ok then return no(ref) end
+    ok,ref=A.check_permission(w,'player_leader','resource_transfer','class_workers')
+    if not ok then return no(ref) end
+    ok,err=A.check_hard_constraints(w,{actor_id='player_leader',action_type='resource_transfer',
+      target_id='class_workers',region='industrial',region_id='industrial',
+      from='national_treasury',to='class_workers',resource='money',amount=amount,fiscal_spend=amount})
+    if not ok then return no(err) end
+    local result=L.commit_atomic(w,{request_id=cmd.request_id,actor='player_leader',target='class_workers',
+      type='resource_transfer',source={kind='decision',id=cmd.request_id},authority_ref=ref,
+      effect_id=c.id..':pay_arrears',conditions={family='general_strike',choice_id='pay_arrears',amount=amount},
+      visibility='public',transfers={{from='national_treasury',to='class_workers',resource='money',amount=amount}},
+      summary=string.format('国库专项拨款 %.2f，补发工业区本案欠薪。',amount)})
+    if not result.ok then return result end
+    c.paid_by_treasury=amount
+    c.status='RECOVERED'; s.cooldown=s.clock+30; s.bad=0
+    publish(w,c,'strike_recovered',string.format('国库专项拨款 %.2f 已补发工业区欠薪，罢工解除；下一班工业生产恢复；其他压力独立生效。',amount),emit,result.ledger_entry.id)
+    return result
+  end
   local ok,ref=A.check_permission(w,'player_leader','admin_execution','industrial')
   if not ok then return no(ref) end
   ok,err=A.check_hard_constraints(w,{actor_id='player_leader',action_type='admin_execution',target_id='industrial',region='industrial',region_id='industrial'})
@@ -193,13 +222,24 @@ function M.command(w,cmd,emit)
   publish(w,c,'strike_decision','工业区罢工处置：'..choices[cmd.choice_id]..'；已登记决定，后续产出按真实结算核验。',emit,result.ledger_entry.id)
   return result
 end
-local function candidate(c,id)
-  return {candidate_id=c.id..':'..id,action_type='admin_execution',label=choices[id],
+local function candidate(c,id,action,label)
+  return {candidate_id=c.id..':'..id,action_type=action or 'admin_execution',label=label or choices[id],
     params={world_event_module='national_strike',case_id=c.id,choice_id=id}}
 end
 function M.candidates(w,a,list)
   local s=w.national_strike; local c=s and s.case
-  if actor(a)~='player_leader' or w.paused or not enabled(w) or not c or c.status~='ACTIVE' or c.coordinated then return end
+  if actor(a)~='player_leader' or w.paused or not enabled(w) or not c or c.status~='ACTIVE' then return end
+  local amount=arrears(c)
+  if amount>0 and not c.paid_by_treasury then
+    local ok=A.check_hard_constraints(w,{actor_id='player_leader',action_type='resource_transfer',
+      target_id='class_workers',region='industrial',region_id='industrial',
+      from='national_treasury',to='class_workers',resource='money',amount=amount,fiscal_spend=amount})
+    if ok and L.get_available_balance(w,'national_treasury','money')>=amount then
+      list[#list+1]=candidate(c,'pay_arrears','resource_transfer',
+        string.format('行政拨款：国库专项补发 %.2f 欠薪，直接解除罢工',amount))
+    end
+  end
+  if c.coordinated then return end
   if not A.check_permission(w,'player_leader','admin_execution','industrial') or
     not A.check_hard_constraints(w,{actor_id='player_leader',action_type='admin_execution',target_id='industrial',region='industrial',region_id='industrial'}) then return end
   if not c.observed then list[#list+1]=candidate(c,'observe') end
@@ -209,8 +249,9 @@ function M.act(w,request,a,cand,emit)
   if actor(a)~='player_leader' or not exact(cand,{candidate_id=true,action_type=true,label=true,params=true})
     or not exact(cand.params,{world_event_module=true,case_id=true,choice_id=true}) then return no('invalid_candidate') end
   local p=cand.params
+  local expected=p.choice_id=='pay_arrears' and 'resource_transfer' or 'admin_execution'
   if type(p.case_id)~='string' or not choices[p.choice_id] or p.world_event_module~='national_strike'
-    or cand.action_type~='admin_execution' or cand.candidate_id~=p.case_id..':'..p.choice_id then return no('invalid_candidate') end
+    or cand.action_type~=expected or cand.candidate_id~=p.case_id..':'..p.choice_id then return no('invalid_candidate') end
   return M.command(w,{type='national_event_decision',request_id=request,case_id=p.case_id,choice_id=p.choice_id},emit)
 end
 function M.view(w,a)

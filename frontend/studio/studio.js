@@ -502,7 +502,7 @@
             ? window.IncidentMarkers.getRouteInfo(ev, vm, idx)
             : { code: `E${idx + 1}`, routeCode: (ev.affected_regions || []).join('—'), tickPart: `第${ev.tick}日`, titleText: ev.title, palette: { fill: '#e3a244', text: '#1b1409' } };
           const active = Boolean(currentEv && currentEv.id === ev.id);
-          const labelText = `${info.tickPart ? info.tickPart + ' · ' : ''}${info.titleText}`;
+          const labelText = `${info.tickPart ? info.tickPart + ' · ' : ''}${info.titleText}${ev.resolved ? ' · 已解决' : ''}`;
           const routeCode = info.routeCode || '';
           const bg = info.palette?.fill || '';
           const fg = info.palette?.text || '';
@@ -648,7 +648,7 @@
         ));
         currentLocatableEvent = canLocateCurrent ? currentEv : null;
 
-        const eventsSignature = events.map(e => `${e.id}:${e.tick ?? ''}:${e.title || ''}`).join('\u0001');
+        const eventsSignature = events.map(e => `${e.id}:${e.tick ?? ''}:${e.title || ''}:${e.resolved ? 'r' : ''}`).join('\u0001');
         const pendingReports = (vm.agencyReports || []).filter(report => report.status === 'pending').length;
         const nextChromeSignature = JSON.stringify([
           vm.sessionId || '',

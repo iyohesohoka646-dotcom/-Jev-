@@ -878,3 +878,35 @@
 #mobile-monitor #events-page .mi-list {
   max-height: 12rem;
 }
+
+#events-page .district-resolve {
+  min-height: 34px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(158, 240, 200, 0.6);
+  background: rgba(120, 220, 175, 0.12);
+  color: var(--px-phosphor, #bff7d7);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#events-page .district-resolve:hover:not(:disabled),
+#events-page .district-resolve:focus-visible {
+  background: rgba(120, 220, 175, 0.24);
+  border-color: var(--px-phosphor, #bff7d7);
+}
+
+#events-page .district-resolve:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .district-resolve {
+  min-height: 42px;
+  font-size: 15px;
+}
+
+#mobile-monitor #events-page .district-resolve {
+  min-height: 46px;
+  font-size: 0.95rem;
+}

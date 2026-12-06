@@ -112,7 +112,7 @@ test('diagnostic acknowledgement must be saved and cannot override server errors
   const count = h.calls.length; await h.controller.confirm(); assert.equal(h.calls.length, count);
 });
 
-test('a positive soft priority alone remains editable and saveable; all-zero empty policies do not save', async () => {
+test('a positive soft priority alone remains editable; an all-zero policy is delivered as intent', async () => {
   const priorityOnly = { goals: [], scope: { agents: [], regions: [] }, hard_constraints: [], soft_priorities: { social_stability: 0.8 } };
   const h = harness(call => response(envelope(call.method === 'POST' ? { revision: 2, value: call.body.interpretation } : { value: priorityOnly })));
   h.controller.receiveState(gameState()); await h.controller.loadDraft('decree_001');
@@ -121,8 +121,9 @@ test('a positive soft priority alone remains editable and saveable; all-zero emp
   assert.deepEqual(h.calls[1].body.interpretation.goals, []);
   assert.equal(h.controller.controls().canConfirm, true);
   h.controller.edit({ soft_priorities: { social_stability: 0 } }); await h.controller.saveDraft();
-  assert.equal(h.calls.length, 2);
-  assert.match(h.controller.getState().message.text, /大于 0/);
+  assert.equal(h.calls.length, 3);
+  assert.deepEqual(h.calls[2].body.interpretation, { goals: [], scope: { agents: [], regions: [] }, hard_constraints: [], soft_priorities: { social_stability: 0 } });
+  assert.equal(h.controller.controls().canConfirm, true, 'an empty policy can still be issued as intent');
 });
 
 test('network retry reuses command identity and editing starts a new command', async () => {
@@ -222,7 +223,7 @@ test('mounted form preserves its input nodes during world updates and shows inte
   const dock = new Element('div'), head = new Element('head'), listeners = {};
   const document = { readyState: 'complete', head, getElementById: () => dock, createElement: tag => new Element(tag) };
   const window = { document, crypto: { randomUUID: () => 'dom-command' }, localStorage: { getItem: () => null, setItem() {} },
-    fetch: async () => response(envelope({ diagnostics: [{ code: 'unknown', level: 'warning', message: '未识别片段', fragment: '适度' }], canConfirm: false })),
+    fetch: async () => response(envelope({ diagnostics: [{ code: 'unknown', level: 'warning', message: '未识别片段', fragment: '适度' }], canConfirm: true })),
     addEventListener: (type, fn) => { listeners[type] = fn; }, dispatchEvent: event => listeners[event.type]?.(event) };
   const context = vm.createContext({ window, CustomEvent: class { constructor(type, data) { this.type = type; this.detail = data?.detail; } } });
   vm.runInContext(readFileSync(new URL('../frontend/decree.js', import.meta.url), 'utf8'), context);
@@ -247,5 +248,5 @@ test('mounted form preserves its input nodes during world updates and shows inte
   buttonNamed('取消').listeners.click();
   assert.match(JSON.stringify(dock), /施行范围 · 全国/);
   const confirm = find(dock, n => n.tagName === 'button' && n.children.includes('按已保存版本确认签发'));
-  assert.ok(Object.hasOwn(confirm.attributes, 'disabled'));
+  assert.ok(!Object.hasOwn(confirm.attributes, 'disabled'), 'warning-only drafts can be signed without another blocking step');
 });

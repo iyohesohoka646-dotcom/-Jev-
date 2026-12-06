@@ -197,4 +197,22 @@ scenario('resume applies player loan prohibition before queued agent request',fu
  assert(ai.request_id=='paused_credit' and ai.agent_id=='private_enterprise' and ai.candidate_id==candidate.candidate_id and ai.ai_result_index==1)
  local positions=call('credit_positions','private_enterprise'); near(positions.debt,0); near(#positions.positions,0)
 end)
+scenario('treasury arrears payment resolves a strike with a real transfer',function()
+ local w=W.new_world(42)
+ local S=require('world.national_strike'); S.init(w)
+ local c={id='strike_pay_test',status='ACTIVE',
+   debts={{amount=3.6,effect_id='wage_test',payroll_tick=0,receiver='class_workers'}},good=0,ends=w.national_strike.clock+12}
+ w.national_strike.case=c; w.national_strike.cases[c.id]=c
+ local views=require('world.event_runtime').national_views(w)
+ local item; for _,row in ipairs(views.action_items or {}) do if row.case_id==c.id then item=row end end
+ assert(item,'strike case must be offered to the player')
+ local offered=false; for _,ch in ipairs(item.choices or {}) do if ch.choice_id=='pay_arrears' then offered=true end end
+ assert(offered,'treasury payment must be a visible hard intervention')
+ local before=L.get_available_balance(w,'national_treasury','money')
+ local worker_before=w.accounts.class_workers.money
+ local r=S.command(w,{type='national_event_decision',case_id=c.id,choice_id='pay_arrears',request_id='pay_arrears_test'},function() end)
+ assert(r.ok,r.reason); near(w.accounts.class_workers.money,worker_before+3.6)
+ near(L.get_available_balance(w,'national_treasury','money'),before-3.6)
+ assert(c.status=='RECOVERED' and c.paid_by_treasury==3.6); check(w)
+end)
 print('PASS '..passed..' targeted Lua regression scenarios')

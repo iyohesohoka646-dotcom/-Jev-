@@ -195,6 +195,7 @@ async function api(method, url, data, params) {
     const agencyReport=url.match(/^\/api\/agency-reports\/([\w-]+)\/decide$/);
     if(agencyReport) return game.agencyReports.decide(agencyReport[1],data,commandId);
     if (url === '/api/national-events/decide') return game.decideEvent(data, commandId);
+    if (url === '/api/national-events/resolve') return game.resolveEvent(data, commandId);
     const draft = url.match(/^\/api\/decrees\/([\w-]+)\/draft$/);
     if (draft) {
       decreeCommand(data, ['draft_revision', 'interpretation', 'acknowledge_warnings', 'scope_confirmed']);

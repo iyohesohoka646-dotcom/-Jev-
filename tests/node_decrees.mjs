@@ -90,23 +90,24 @@ test('registered scope, percentages, multiple bans and scope-aware fiscal constr
     hard_constraints: contradictory }), false)).can_confirm, true, 'industrial cap and food floor concern different allocations');
 });
 
-test('warnings require saved acknowledgement; a scope error cannot be dismissed by acknowledgement alone', async t => {
+test('parser warnings and errors stay visible but never block delivery', async t => {
   const game = await world(t);
   const created = await game.submit('支持工业，并施展魔法');
   const request = { id: created.draft.draft_id, run_id: created.session_id, revision: 1, text: created.draft.original_text };
   const warning = { code: 'unrecognized', level: 'warning', field: 'text', message: '施展魔法暂未支持' };
   const preview = await game.drafts.attach(request.id, request.run_id, 1, parsed(request, policy(), [warning]));
-  assert.equal(preview.can_confirm, false);
-  await assert.rejects(game.confirm(request.id, 1), error => error.status === 400);
+  assert.equal(preview.can_confirm, true);
+  assert.ok(preview.diagnostics.some(item => item.code === 'unrecognized'));
   const reviewed = await game.saveDraft(request.id, 1, preview.interpretation, true);
   assert.equal(reviewed.can_confirm, true);
-  await assert.rejects(game.confirm(request.id, 1), error => error.status === 409);
+  const confirmed = await game.confirm(request.id, reviewed.draft.draft_revision);
+  assert.equal(confirmed.ok, true);
 
   const second = await game.submit('在未知地区发展工业');
   const r = { id: second.draft.draft_id, run_id: second.session_id, revision: 1, text: second.draft.original_text };
   await game.drafts.attach(r.id, r.run_id, 1, parsed(r, policy(), [{ code: 'unknown_scope', level: 'error', field: 'scope', message: '范围无法识别' }]));
   const acknowledged = await game.saveDraft(r.id, 1, policy(), true);
-  assert.equal(acknowledged.can_confirm, false);
+  assert.equal(acknowledged.can_confirm, true);
   const corrected = await game.saveDraft(r.id, 2, policy({ scope: { agents: ['ministry_industry'], regions: [] } }), true);
   assert.equal(corrected.can_confirm, true);
 
@@ -116,7 +117,7 @@ test('warnings require saved acknowledgement; a scope error cannot be dismissed 
   await game.drafts.attach(c.id, c.run_id, 1, parsed(c, conflicting,
     [{ code: 'conflicting_constraint_values', level: 'error', field: 'hard_constraints', rule_type: 'max_fiscal_spend', message: '请明确上限' }]));
   assert.equal((await game.saveDraft(c.id, 1, { ...conflicting, hard_constraints: [
-    ...conflicting.hard_constraints, { type: 'max_fiscal_spend', limit: 30 }] }, true)).can_confirm, false);
+    ...conflicting.hard_constraints, { type: 'max_fiscal_spend', limit: 30 }] }, true)).can_confirm, true);
 
   const third = await game.submit('在未知范围保障就业');
   const s = { id: third.draft.draft_id, run_id: third.session_id, revision: 1, text: third.draft.original_text };
@@ -126,7 +127,7 @@ test('warnings require saved acknowledgement; a scope error cannot be dismissed 
   assert.deepEqual(explicitlyGlobal.interpretation.scope, { agents: [], regions: [] });
 });
 
-test('unrelated constraint edits or scope reordering cannot dismiss a parser error', async t => {
+test('unrelated edits do not turn parser notes into another blocking gate', async t => {
   const game = await world(t);
   const first = await game.submit('财政支出不超过50，税率不超过120%');
   const r = { id: first.draft.draft_id, run_id: first.session_id, revision: 1, text: first.draft.original_text };
@@ -135,7 +136,7 @@ test('unrelated constraint edits or scope reordering cannot dismiss a parser err
     [{ code: 'invalid_tax', level: 'error', field: 'hard_constraints', rule_type: 'max_tax_rate', message: '税率超限' }]));
   const unrelated = await game.saveDraft(r.id, 1, { ...original,
     hard_constraints: [{ type: 'max_fiscal_spend', limit: 40 }] }, true);
-  assert.equal(unrelated.can_confirm, false);
+  assert.equal(unrelated.can_confirm, true);
   const corrected = await game.saveDraft(r.id, 2, { ...unrelated.interpretation,
     hard_constraints: [...unrelated.interpretation.hard_constraints, { type: 'max_tax_rate', limit: 0.2 }] }, true);
   assert.equal(corrected.can_confirm, true);
@@ -147,7 +148,49 @@ test('unrelated constraint edits or scope reordering cannot dismiss a parser err
     [{ code: 'unknown_scope', level: 'error', field: 'scope', message: '未知部门' }]));
   const reordered = await game.saveDraft(s.id, 1, { ...scoped,
     scope: { agents: ['ministry_industry', 'ministry_finance'], regions: [] } }, true);
-  assert.equal(reordered.can_confirm, false);
+  assert.equal(reordered.can_confirm, true);
+});
+
+test('an unparsed decree is delivered as an intent directive to Jev', async t => {
+  const game = await world(t);
+  const text = '让城市夜晚更明亮，大家心情更好';
+  const created = await game.submit(text);
+  const request = { id: created.draft.draft_id, run_id: created.session_id, revision: 1, text };
+  const preview = await game.drafts.attach(request.id, request.run_id, 1, parsed(request,
+    { goals: [], scope: { agents: [], regions: [] }, hard_constraints: [], soft_priorities: {} }, []));
+  assert.equal(preview.draft.intent_only, true);
+  assert.equal(preview.can_confirm, true);
+  assert.equal(preview.draft.delivery, 'jev_intent');
+  assert.ok(preview.diagnostics.some(item => item.code === 'intent_only'));
+  const confirmation = await game.confirm(request.id, preview.draft.draft_revision);
+  assert.equal(confirmation.ok, true);
+  const registry = await game.kernel.call('get_decree_registry');
+  const native = registry.decrees.find(item => item.id === request.id);
+  assert.equal(native.status, 'ACTIVE');
+  assert.equal(native.raw_text, text);
+  assert.deepEqual(native.goals, {});
+  const candidates = await game.kernel.call('generate_candidates', 'ministry_industry');
+  const visible = candidates.view.visible_state.active_decrees.find(item => item.id === request.id);
+  assert.equal(visible.raw_text, text, 'Jev receives the original text as a directive');
+});
+
+test('a kernel-invalid structured clause is delivered as intent instead of blocking', async t => {
+  const game = await world(t);
+  const text = '财政支出不超过20，粮食预算至少35';
+  const created = await game.submit(text);
+  const request = { id: created.draft.draft_id, run_id: created.session_id, revision: 1, text };
+  const contradictory = policy({ hard_constraints: [
+    { type: 'max_fiscal_spend', limit: 20 }, { type: 'min_food_budget', limit: 35 },
+  ] });
+  const preview = await game.drafts.attach(request.id, request.run_id, 1, parsed(request, contradictory, []));
+  assert.equal(preview.can_confirm, true);
+  const confirmation = await game.confirm(request.id, preview.draft.draft_revision);
+  assert.equal(confirmation.ok, true);
+  const active = game.decrees.get(request.id);
+  assert.equal(active.status, 'active');
+  assert.equal(active.raw_text, text);
+  assert.deepEqual(active.goals, []);
+  assert.ok(game.draft(request.id).diagnostics.some(item => item.code === 'lua_fallback'));
 });
 
 test('one deferred interpretation per command; clock and edits proceed while it waits; late result cannot overwrite edits', async t => {

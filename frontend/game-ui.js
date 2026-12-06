@@ -120,6 +120,13 @@
     await refresh();
     return receipt;
   }
+  async function resolveEvent(eventId, sessionId) {
+    if (!sessionId || sessionId!==raw?.session_id) throw Error('对局已更换，请重新选择事件');
+    const receipt=await api('/api/national-events/resolve',{event_id:eventId},sessionId);
+    if (receipt.session_id!==raw?.session_id) throw Error('对局已更换');
+    await refresh();
+    return receipt;
+  }
   function setSpeed(n) { if(Number.isInteger(n)&&n>=1&&n<=5) return command(issuedIn=>n===raw.speed?null:api('/api/speed',{speed:n},issuedIn)); }
   let messageTimer;
   function tell(text){
@@ -395,6 +402,6 @@
       if(pendingScreen){const r=pendingScreen;pendingScreen=null;show(r.kind,r.id);}
     }).catch(()=>{model={...model,statusText:'界面组件加载失败，请刷新'};subscribers();});
   }
-  window.GameUI={subscribe(fn){listeners.add(fn);fn(model);return()=>listeners.delete(fn);},open:show,close,setSpeed,togglePause,decideEvent};
+  window.GameUI={subscribe(fn){listeners.add(fn);fn(model);return()=>listeners.delete(fn);},open:show,close,setSpeed,togglePause,decideEvent,resolveEvent};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

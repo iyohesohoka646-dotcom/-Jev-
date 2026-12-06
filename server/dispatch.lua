@@ -28,6 +28,7 @@ local commands = {
   submit_decree = kernel.submit_decree,
   validate_decree = kernel.validate_decree,
   confirm_decree = kernel.confirm_decree,
+  resolve_world_event = kernel.resolve_world_event,
   active_decrees = function()
     local view = json.decode(kernel.get_agent_view("central_general_office"))
     return json.encode(view.visible_state.active_decrees)

@@ -37,9 +37,6 @@
     for (const [priority, value] of Object.entries(result.soft_priorities)) {
       if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw Error(`${name(priority)}的权重应介于 0 和 1。`);
     }
-    if (!result.goals.length && !result.hard_constraints.length && !Object.values(result.soft_priorities).some(value => value > 0)) {
-      throw Error('请至少设置一个政策目标、一条有效硬约束或一个大于 0 的软优先级。');
-    }
     if (edit.duration_ticks !== '' && edit.duration_ticks !== null && edit.duration_ticks !== undefined) {
       const days = Number(edit.duration_ticks);
       if (!Number.isSafeInteger(days) || days < 1) throw Error('有效期限须为正整数游戏日，或留空。');
@@ -78,12 +75,13 @@
     const localAlt = empty && !alternatives.length && localAlternative(envelope);
     if (localAlt) alternatives.push(localAlt);
     const modeled = source?.status === 'ready' && source.source !== 'rules-v1';
+    const intentOnly = Boolean(envelope.draft?.intent_only || envelope.intent_only || empty);
     const constrained = envelope.status === 'draft' && (empty || (redistribution && known));
     let opinion = modeled || source?.status === 'accepted' ? source.opinion : '';
     if (!opinion && redistribution && known) {
       opinion = '原意是按收入重新分配。现有政令不能向富裕群体定向征税，也不能给低收入群体定向发放补助。';
     } else if (!opinion && empty) {
-      opinion = '办公厅尚无法把原文落实为已登记的政策条款。可以保留原意或修改原文。';
+      opinion = '未生成结构化执行条款。可保留原意按施政意图签发，交由 Jev 在主体决策中判断。';
     } else if (!opinion && !errors.length) {
       opinion = '可按下列条款核对签发。';
     }
@@ -92,9 +90,13 @@
     for (const diagnostic of errors) if (diagnostic.field && !questions.some(q=>q.field===diagnostic.field)) {
       questions.push({field:diagnostic.field,prompt:diagnostic.message});
     }
-    const choiceOnly = !state.manual && constrained && (empty || (known && redistribution));
+    // Advice is optional. A draft is never held back while the player chooses
+    // between the original intent and a model-proposed alternative.
+    const choiceOnly = false;
     return {source:modeled ? '模型拟办' : source?.status === 'accepted' ? '改拟稿 · 规则核验' : '本地规则拟办',
-      opinion, alternatives, questions, effects, constrained, choiceOnly, accepted:source?.status === 'accepted'};
+      opinion, alternatives, questions, effects, constrained, choiceOnly, intentOnly,
+      effectSummary: envelope.effect_summary || envelope.draft?.effect_summary || '',
+      accepted:source?.status === 'accepted'};
   }
   global.DecreeAdvice = { describe: officeAdvice };
 
@@ -122,7 +124,7 @@
     const editable = () => M.ready && !!M.envelope && draftStatus() === 'draft';
     const controls = () => ({ canSave: editable() && !M.busy && M.dirty,
       canConfirm: editable() && !M.busy && !M.dirty && !M.remoteChanged && M.envelope.can_confirm === true
-        && M.envelope.draft.interpretation_status === 'ready' && !array(M.envelope.diagnostics).some(d => d.level === 'error'),
+        && M.envelope.draft.interpretation_status === 'ready',
       canRetry: !M.busy && !!M.retry && M.retry.sid === M.sid });
 
     function installEnvelope(envelope, expectedId) {
@@ -343,7 +345,7 @@
   }
 
   const CSS = `
-.dd{background:#fbf9f1;border:1px solid #d9d3c0;padding:16px 20px;color:#2a2a24;font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}.dd *{box-sizing:border-box}.dd h3,.dd h4{margin:0 0 8px}.dd-h,.dd-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-h{justify-content:space-between;margin-bottom:12px}.dd-n{font-size:12px;color:#7a7566}.dd textarea,.dd input,.dd select,.dd button{font:inherit}.dd-ta,.dd-in,.dd select{background:#f1eee4;border:1px solid #d9d3c0;border-radius:3px;padding:6px 9px;color:inherit}.dd-ta{width:100%;min-height:90px;resize:vertical}.dd-in{max-width:180px;width:100%}.dd button{cursor:pointer}.dd button:disabled{opacity:.5;cursor:default}.dd-btn{padding:7px 15px;border:1px solid #9fb09a;background:#e6ebd9;color:#1f4d3d;font-weight:700}.dd-btn.primary{background:#6b2c2c;color:#fff;border-color:#6b2c2c}.dd-small{padding:3px 8px;background:transparent;border:1px solid #d9d3c0;color:#6b2c2c}.dd-section{margin:14px 0}.dd-chip{display:inline-flex;align-items:center;gap:6px;margin:0 8px 7px 0;padding:3px 8px;border:1px solid #d9d3c0}.dd-chip:has(input:checked){background:#e6ebd9;border-color:#9fb09a}.dd-fieldset{margin:0;padding:0;border:0;min-width:0}.dd-rule,.dd-priority{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #e6e1d0}.dd-rule select{max-width:100%}.dd-scope{max-height:240px;overflow:auto;padding:8px 0}.dd details>summary{cursor:pointer;font-weight:700}.dd-raw{padding:9px 12px;border-left:3px solid #b8955a;background:#f6f2e4;white-space:pre-wrap;overflow-wrap:anywhere}.dd-diagnostics{padding:10px 12px;background:#fff2d6;border:1px solid #d6bd85}.dd-diagnostics ul{margin:5px 0;padding-left:22px}.dd-error{color:#a03a2c}.dd-msg{margin:10px 0;padding:8px 10px;background:#eee9dd;white-space:pre-wrap}.dd-msg.error{color:#a03a2c}.dd-msg.success{color:#1f4d3d}.dd-msg.warning{color:#8a6a2c}.dd-status{padding:8px 0;font-weight:700}.dd-list{list-style:none;padding:0;margin:6px 0;max-height:270px;overflow:auto}.dd-record{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #e6e1d0}.dd-record button{flex:1;text-align:left;background:transparent;border:0;color:#6b2c2c;padding:0;overflow-wrap:anywhere}.dd-pill{font-size:12px;background:#ebe8dc;padding:1px 7px;white-space:nowrap}.dd-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dd-footer{border-top:1px solid #d9d3c0;margin-top:12px;padding-top:12px}@media(max-width:520px){.dd{padding:12px}.dd-rule{align-items:flex-start}.dd-rule select{width:100%}.dd-actions .dd-btn{flex:1}}
+.dd{background:#fbf9f1;border:1px solid #d9d3c0;padding:16px 20px;color:#2a2a24;font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}.dd *{box-sizing:border-box}.dd h3,.dd h4{margin:0 0 8px}.dd-h,.dd-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-h{justify-content:space-between;margin-bottom:12px}.dd-n{font-size:12px;color:#7a7566}.dd textarea,.dd input,.dd select,.dd button{font:inherit}.dd-ta,.dd-in,.dd select{background:#f1eee4;border:1px solid #d9d3c0;border-radius:3px;padding:6px 9px;color:inherit}.dd-ta{width:100%;min-height:90px;resize:vertical}.dd-in{max-width:180px;width:100%}.dd button{cursor:pointer}.dd button:disabled{opacity:.5;cursor:default}.dd-btn{padding:7px 15px;border:1px solid #9fb09a;background:#e6ebd9;color:#1f4d3d;font-weight:700}.dd-btn.primary{background:#6b2c2c;color:#fff;border-color:#6b2c2c}.dd-small{padding:3px 8px;background:transparent;border:1px solid #d9d3c0;color:#6b2c2c}.dd-section{margin:14px 0}.dd-chip{display:inline-flex;align-items:center;gap:6px;margin:0 8px 7px 0;padding:3px 8px;border:1px solid #d9d3c0}.dd-chip:has(input:checked){background:#e6ebd9;border-color:#9fb09a}.dd-fieldset{margin:0;padding:0;border:0;min-width:0}.dd-rule,.dd-priority{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #e6e1d0}.dd-rule select{max-width:100%}.dd-scope{max-height:240px;overflow:auto;padding:8px 0}.dd details>summary{cursor:pointer;font-weight:700}.dd-raw{padding:9px 12px;border-left:3px solid #b8955a;background:#f6f2e4;white-space:pre-wrap;overflow-wrap:anywhere}.dd-intent{margin:12px 0;padding:11px 13px;background:#edf1e4;border:1px solid #9fb09a;border-left:3px solid #6b2c2c}.dd-intent h4{margin:0 0 4px;color:#1f4d3d}.dd-intent p{margin:0;color:#3f4a3c}.dd-diagnostics{padding:10px 12px;background:#fff2d6;border:1px solid #d6bd85}.dd-diagnostics ul{margin:5px 0;padding-left:22px}.dd-error{color:#a03a2c}.dd-msg{margin:10px 0;padding:8px 10px;background:#eee9dd;white-space:pre-wrap}.dd-msg.error{color:#a03a2c}.dd-msg.success{color:#1f4d3d}.dd-msg.warning{color:#8a6a2c}.dd-status{padding:8px 0;font-weight:700}.dd-list{list-style:none;padding:0;margin:6px 0;max-height:270px;overflow:auto}.dd-record{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #e6e1d0}.dd-record button{flex:1;text-align:left;background:transparent;border:0;color:#6b2c2c;padding:0;overflow-wrap:anywhere}.dd-pill{font-size:12px;background:#ebe8dc;padding:1px 7px;white-space:nowrap}.dd-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dd-footer{border-top:1px solid #d9d3c0;margin-top:12px;padding-top:12px}@media(max-width:520px){.dd{padding:12px}.dd-rule{align-items:flex-start}.dd-rule select{width:100%}.dd-actions .dd-btn{flex:1}}
 `;
 
   function scopeDescription(scope, agents, regions) {
@@ -698,6 +700,10 @@
       if (state.manual) fieldset.append(h('div',{class:'dd-office'},h('h4',{},'手工另拟'),h('p',{},'选择要施行的条款，保存后另立草案。原稿保留。'),
         h('button',{type:'button',class:'dd-small',onclick:()=>originalDraft(state.selectedId)},'取消并返回原案')));
       else if (advice.constrained || advice.accepted || advice.alternatives.length) fieldset.append(advicePanel(state,advice));
+      const intentOnly = Boolean(envelope.draft?.intent_only || envelope.intent_only || advice.intentOnly);
+      if (intentOnly) fieldset.append(h('section',{class:'dd-intent','aria-label':'施政意图'},
+        h('h4',{},'施政意图 · 交 Jev 判断'),
+        h('p',{},advice.effectSummary || '未生成结构化执行条款。原文将作为施政意图进入主体决策，由 Jev 判断；不直接改写指标。')));
       const fromId = envelope.followup?.draft_id || state.parents[state.selectedId];
       if (fromId && envelope.status==='draft') fieldset.append(h('button',{type:'button',class:'dd-small',onclick:()=>originalDraft(fromId)},'返回原案'));
       if (advice.choiceOnly) {
@@ -901,21 +907,11 @@
     function getBlockReasons(state, gate) {
       if (!state.envelope || gate.canConfirm) return [];
       const reasons = [];
-      const diagnostics = array(state.envelope.diagnostics);
       if (!state.ready) reasons.push('正在同步对局，暂不可签发');
       if (state.busy) reasons.push('正在处理请求');
       if (state.dirty) reasons.push('有未保存修改，请先保存草案新版本');
       if (state.envelope.status && state.envelope.status !== 'draft') {
         reasons.push(`当前状态为「${STATUS[state.envelope.status] || state.envelope.status}」，此案已结束拟办`);
-      }
-      if (diagnostics.some(d => d.level === 'error')) {
-        reasons.push('请先修订有疑问的条款');
-      }
-      if (diagnostics.length > 0 && !state.acknowledge) {
-        reasons.push('请先核对条款并保存');
-      }
-      if (diagnostics.some(d => d.level === 'error' && d.field === 'scope') && !state.scopeConfirmed) {
-        reasons.push('请确定施行范围后保存');
       }
       if (!reasons.length) reasons.push('当前条件未满足可签发状态，请检查保存状态与诊断');
       return reasons;
@@ -987,7 +983,10 @@
           h('button', { type: 'button', class: 'dd-small', disabled: s.busy, onclick: () => controller.compose() }, '另拟新稿'),
           h('button', { type: 'button', class: 'dd-small', hidden: !s.dirty && !s.remoteChanged, disabled: s.busy, onclick: () => controller.loadDraft(s.selectedId) }, '重读草案'),
           h('button', { type: 'button', class: 'dd-btn primary', disabled: !gate.canSave, hidden: !s.dirty, onclick: () => controller.saveDraft() }, '保存草案新版本'),
-          h('button', { type: 'button', class: 'dd-btn primary', hidden: !gate.canConfirm, disabled: !gate.canConfirm, onclick: () => controller.confirm() }, s.paused ? '确认签发并排队' : '按已保存版本确认签发')
+          h('button', { type: 'button', class: 'dd-btn primary', hidden: !gate.canConfirm, disabled: !gate.canConfirm, onclick: () => controller.confirm() },
+            s.envelope?.draft?.intent_only || s.envelope?.intent_only
+              ? (s.paused ? '按原意排队（交 Jev 判断）' : '按原意签发（交 Jev 判断）')
+              : (s.paused ? '确认签发并排队' : '按已保存版本确认签发'))
         );
       }
       if (gate.canRetry) {
