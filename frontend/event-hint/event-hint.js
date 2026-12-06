@@ -188,8 +188,21 @@
     });
   }
 
+  function closePopover() {
+    if (popoverEl) { popoverEl.remove(); popoverEl = null; }
+  }
+
+  function watchMapVisibility() {
+    const mapView = document.getElementById("view-map");
+    if (!mapView) return;
+    const sync = () => { if (mapView.hidden) closePopover(); };
+    new MutationObserver(sync).observe(mapView, { attributes: true, attributeFilter: ["hidden"] });
+    sync();
+  }
+
   async function init() {
     window.addEventListener("game-state", (e) => processState(e.detail));
+    watchMapVisibility();
     if (window.GameUI && typeof window.GameUI.subscribe === "function") {
       try {
         window.GameUI.subscribe((vm) => {
