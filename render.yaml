@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: national-governance-simulator
+    runtime: docker
+    plan: free
+    healthCheckPath: /studio/
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOW_REMOTE
+        value: "1"
+      - key: DECISION_MODE
+        value: local

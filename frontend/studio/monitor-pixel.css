@@ -1,0 +1,372 @@
+/* monitor-pixel.css - 值班室电子屏、专题地图横宽与财务/区域监视器配色 */
+:root {
+  --screen-glass: var(--px-crt-bg);
+  --monitor-muted: #8aa399;
+  --monitor-grid: rgba(121, 216, 150, 0.22);
+  --monitor-fund: #e2a447;
+  --monitor-avail: #79d896;
+
+  --map-sea-deep: #223037;
+  --map-sea-shallow: #293a40;
+  --map-coast-ink: #b9c7c2;
+  --map-land-base: #435353;
+  --map-land-elev: #646c63;
+  --map-land-peak: #788a68;
+}
+
+/* 保留原画实物 #crt-screen 与近/远景状态 */
+#crt-screen {
+  position: absolute;
+  aspect-ratio: 295 / 151;
+  background: var(--screen-glass);
+  color: #e3eee8;
+  border: 3px solid #2b3834;
+  box-shadow:
+    inset 0 0 0 2px #0b110f,
+    0 4px 0 rgba(10, 14, 13, 0.65);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 极细 CRT 扫描线叠层，不遮挡文字与地图 */
+#crt-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(180deg, rgba(226, 238, 240, .06), transparent 28%);
+}
+
+.duty-room.is-zoomed #crt-screen[data-view-mode="near"],
+#crt-screen[data-view-mode="near"] {
+  z-index: 20;
+  box-shadow:
+    inset 0 0 0 2px #1b2824,
+    0 8px 0 rgba(8, 12, 11, 0.8);
+}
+
+#crt-screen[data-view-mode="far"] {
+  filter: contrast(1.03);
+}
+
+/* 手机同屏宽模式与 #mobile-monitor 槽位 */
+#mobile-monitor {
+  width: 100%;
+  min-width: 0;
+}
+
+#mobile-monitor #crt-screen {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* 顶部窄频道轨与状态标签 */
+.crt-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 6px;
+  min-height: 26px;
+  background: #1a2622;
+  border-bottom: 2px solid #0c1210;
+  flex-shrink: 0;
+  z-index: 4;
+}
+
+.crt-channels {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.crt-tab {
+  appearance: none;
+  border: 1px solid #485d56;
+  border-radius: 0;
+  background: #101916;
+  color: var(--monitor-muted);
+  font-family: var(--font-px-sans, system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 3px 7px;
+  min-height: 22px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.crt-tab[aria-selected="true"],
+.crt-tab.is-active,
+.crt-tab.active {
+  background: #233830;
+  color: var(--monitor-avail);
+  border-color: var(--monitor-avail);
+  box-shadow: inset 0 -2px 0 var(--monitor-avail);
+}
+
+.crt-meta-tag {
+  font-family: var(--font-px-mono, monospace);
+  font-size: 10px;
+  color: var(--monitor-fund);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 屏幕主体与地图视图：无左右侧栏或海边柱占宽 */
+.crt-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.crt-body > .crt-view,
+#view-map {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 地图布局：地图从左内缘延伸至右内缘，专题/图例置于上下窄栏或抽屉 */
+.map-layout {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.map-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--map-sea-deep);
+  overflow: hidden;
+}
+
+#atlas-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  shape-rendering: crispEdges;
+}
+
+/* 专题切换与图例放在地图下方窄条带，不挤占左右宽度 */
+.map-side {
+  flex-direction:row;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-height: 38px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 3px 6px;
+  overflow: hidden;
+  background: rgba(14, 22, 19, 0.92);
+  border-top: 2px solid #2b3c36;
+  z-index: 4;
+}
+
+.topic-list {
+  flex-direction:row;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.topic-list button,
+.topic-list [role="tab"] {
+  width:auto;
+  appearance: none;
+  border: 1px solid #495d56;
+  border-radius: 0;
+  background: #16221e;
+  color: #c8dad2;
+  font-family: var(--font-px-sans, system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  min-height: 22px;
+  cursor: pointer;
+}
+
+.topic-list button[aria-pressed="true"],
+.topic-list button.is-active,
+.topic-list button.active {
+  background: #2c4338;
+  color: #ffe299;
+  border-color: var(--monitor-fund);
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #d7e5de;
+}
+
+#legend-title {
+  font-weight: 700;
+  color: var(--monitor-avail);
+}
+
+#legend-note {
+  color: var(--monitor-muted);
+}
+
+#national-atlas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The island boundaries and real topic overlays share one unscaled native coordinate system. */
+#atlas-svg[data-layer="terrain"]{background-color:var(--map-sea-shallow)}
+#atlas-svg[data-layer="terrain"] .district-hit{stroke:var(--map-coast-ink);fill:var(--map-land-base)}
+#atlas-svg[data-layer="terrain"] .district-hit:nth-child(2){fill:var(--map-land-elev)}
+#atlas-svg[data-layer="terrain"] .district-hit:nth-child(3){fill:#42585b}
+/* 地名与边界线保持清晰锐利、比例不压扁 */
+#atlas-svg text {
+  font-family: var(--font-px-sans, system-ui, sans-serif);
+  font-weight: 700;
+  fill: #eef6f1;
+  paint-order: stroke;
+  stroke: #0c1411;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* #finance-page 与 #regions-page 共享监视器变量 */
+#finance-page,
+#regions-page {
+  background: var(--screen-glass);
+  color: #e4efe9;
+  font-family: var(--font-px-sans, system-ui, sans-serif);
+}
+
+#finance-page .fund-val,
+#regions-page .fund-val {
+  color: var(--monitor-fund);
+  font-family: var(--font-px-mono, monospace);
+}
+
+#finance-page .avail-val,
+#regions-page .avail-val {
+  color: var(--monitor-avail);
+  font-family: var(--font-px-mono, monospace);
+}
+
+#finance-page .grid-line,
+#regions-page .grid-line {
+  border-color: var(--monitor-grid);
+}
+
+/* 手机端保持同屏宽模式与 44px 触控区 */
+@media (max-width: 767px) {
+  .crt-rail {
+    min-height: 44px;
+    padding: 4px 6px;
+  }
+
+  .crt-tab,
+  .topic-list button,
+  .topic-list [role="tab"] {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .map-side {
+    padding: 6px;
+  }
+}
+#crt-screen .crt-scanlines {display:none}
+.stage,.duty-room {overflow:clip}
+.duty-room #crt-screen,.crt-body,.map-layout {overflow:clip}
+#crt-screen .map-side{border-left:0;box-sizing:border-box;overflow:visible}
+#crt-screen .map-legend{border:0;padding:0;gap:.5em}
+#crt-screen #national-atlas {display:inline-flex;min-width:auto;width:auto;margin:0}
+#crt-screen .legend-bar {display:none}
+#crt-screen .legend-scale {width:auto;gap:.3em}
+#crt-screen .map-layout,#crt-screen .map-canvas-wrap {max-width:none;padding:0;margin:0}
+.stage :is(#finance-page,#regions-page){background:var(--px-crt-bg);--monitor-paper:var(--px-paper);--monitor-muted:#b8c1bd;--monitor-fund:var(--px-phosphor);--monitor-avail:var(--px-amber);--monitor-grid:#435054}
+#crt-screen .map-svg text{stroke-width:5;vector-effect:none}
+.duty-room #crt-screen{border:0}
+#crt-screen[data-view-mode="far"] .map-side{display:none}
+#mobile-monitor #crt-screen{position:relative;inset:auto;aspect-ratio:auto;border:0}
+#mobile-monitor #crt-screen .map-side{width:100%;display:flex}
+#mobile-monitor #crt-screen .topic-list {display:flex;width:100%;flex-flow:row wrap;align-items:center;gap:2px}
+#mobile-monitor #crt-screen .topic-chip{width:auto;flex:1;min-width:44px}
+@media(max-width:767px){.room-camera #crt-screen .crt-rail{min-height:0;padding:1px 2px;gap:2px}.room-camera #crt-screen .crt-channels{min-width:0;flex:1 1 auto;gap:1px}.room-camera #crt-screen .crt-tab{min-width:0;flex:1 1 0;min-height:0;font-size:7px;padding:1px 1px}}
+  #crt-screen[data-view-mode="far"] .crt-tab{font-size:7px;padding:1px 2px;min-width:0}
+#compact-legend{display:none}
+#compact-legend[hidden],.map-legend[hidden]{display:none !important}
+@media(max-height:500px) and (orientation:landscape){
+  #crt-screen[data-view-mode="near"] .crt-rail{min-height:15px;padding:0 3px}
+  #crt-screen[data-view-mode="near"] .crt-tab{font-size:8px;min-height:16px;padding:1px 2px}
+  #crt-screen[data-view-mode="near"] .map-side{display:grid;grid-template-columns:1fr auto;gap:1px;padding:1px 2px;overflow:visible}
+  #crt-screen[data-view-mode="near"] .topic-list {display:flex;flex-flow:row nowrap;gap:1px}
+  #crt-screen[data-view-mode="near"] .topic-list button,#compact-legend{font:700 8px/1 var(--font-px-sans);min-width:0;min-height:18px;padding:0 3px;white-space:nowrap}
+  #compact-legend:not([hidden]){display:block;color:var(--px-paper);background:var(--px-crt-panel);border:1px solid var(--px-hull);cursor:pointer}
+  #crt-screen[data-view-mode="near"] .map-legend:not([hidden]){display:none;position:absolute;right:0;bottom:100%;padding:6px;max-width:100%;z-index:8;color:var(--px-paper);background:var(--px-crt-panel)}
+  #crt-screen #compact-legend:not([hidden])[aria-expanded="true"] + .map-legend:not([hidden]){display:flex}
+}
+
+/* The glass and its four channels share the slate enclosure of the report terminal. */
+#crt-screen {background:var(--px-crt-bg);color:var(--px-paper)}
+#crt-screen:after {opacity:.55}
+#crt-screen[data-view-mode="far"] {filter:none}
+.duty-room.is-zoomed #crt-screen[data-view-mode="near"],#crt-screen[data-view-mode="near"] {box-shadow:inset 0 0 0 1px var(--px-hull-mid)}
+#crt-screen :is(.crt-rail,.map-side) {background:var(--px-crt-panel);border-color:var(--px-hull)}
+#crt-screen :is(.crt-tab,.topic-chip) {color:var(--px-paper-alt);background:var(--px-crt-bg);border-color:var(--px-hull)}
+#crt-screen .crt-tab[aria-selected="true"],#crt-screen .topic-chip[aria-pressed="true"] {color:var(--px-ink);background:var(--px-paper);border-color:var(--px-amber);box-shadow:inset 0 -1px var(--px-amber)}
+#crt-screen .crt-meta-tag,#crt-screen #legend-title {color:#d6b58b}
+#crt-screen .map-legend {color:var(--px-paper-alt);background:var(--px-crt-panel)}
+#crt-screen :is(#legend-note,.legend-scale) {color:#b7c2c4}
+#crt-screen #national-atlas {color:#b9d3cc;background:transparent;border-color:var(--px-hull)}
+#crt-screen #atlas-svg {background-color:var(--map-sea-shallow);background-image:none}
+#crt-screen #atlas-svg:not([data-layer="terrain"]) image {filter:saturate(.37)}
+#crt-screen #atlas-svg text {fill:var(--px-paper);stroke:var(--px-ink)}
+#crt-screen :is(button,[tabindex],.crt-tab):focus-visible {outline:2px solid var(--px-focus);outline-offset:2px}
+#hatch-stock line,#atlas-svg pattern[id^="stock-"] line {stroke:#c99557}
+@media(max-width:600px) and (orientation:portrait){
+  #mobile-monitor:has(#view-map:not([hidden])) {height:min(55dvh,calc(63vw + 164px))}
+  #mobile-monitor #atlas-overlay-layer text {font-size:48px;stroke-width:7px}
+  #mobile-monitor #crt-screen .map-legend {font-size:12px;line-height:1.4}
+  .mobile-duty-strip {background:var(--px-crt-panel);border-color:var(--px-hull);color:var(--px-paper)}
+  .mobile-duty-strip .mobile-btn {color:var(--px-paper);border:1px solid var(--px-hull);border-radius:0;background:var(--px-crt-bg)}
+}

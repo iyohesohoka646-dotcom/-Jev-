@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>国家模拟器</title>
+  <link rel="stylesheet" href="/studio/monitor-charts.css" />
+  <link rel="stylesheet" href="/studio/records-cabinet.css" />
+  <script defer src="/game-ui.js"></script>
+  <script defer src="/atlas/districts.js"></script>
+  <script defer src="/atlas/district-focus.js"></script>
+  <script defer src="/atlas/incident-markers.js"></script>
+  <script defer src="/studio/monitor-charts.js"></script>
+  <script defer src="/studio/records-cabinet.js"></script>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <link rel="stylesheet" href="/studio/monitor-pixel.css">
+  <link rel="stylesheet" href="/studio/decree-compact.css">
+  <link rel="stylesheet" href="/studio/instruments.css">
+  <link rel="stylesheet" href="/studio/events-channel.css">
+  <link rel="stylesheet" href="/atlas/district-focus.css">
+</head>
+<body>
+  <main class="stage" data-testid="scene-stage" aria-label="政务厅">
+    <div class="duty-room" id="duty-room" data-testid="duty-room">
+      <div class="room-camera" id="room-camera">
+        <img
+          class="room-artwork"
+          src="/assets/control-room-2d.png"
+          width="768"
+          height="432"
+          alt="设有中央屏、双席和案卷柜的政务厅"
+        />
+
+        <!-- Physical Date Inscription -->
+        <div class="date-inscription" id="date-inscription" data-testid="date-inscription" role="img" aria-label="正在读取日期"></div>
+
+        <!-- Left-wall Incoming Dispatch Electronic Cabinet (x18..134, y72..191; screen x26..126, y81..181) -->
+        <button
+          type="button"
+          class="dispatch-cabinet"
+          id="dispatch-cabinet"
+          data-testid="dispatch-cabinet"
+          aria-label="来报电子屏 · 等待接入"
+        >
+          <span class="dispatch-leg dispatch-leg-left" aria-hidden="true"></span>
+          <span class="dispatch-leg dispatch-leg-right" aria-hidden="true"></span>
+          <span class="dispatch-glass">
+            <span class="dispatch-top-row">
+              <svg class="dispatch-glyph" viewBox="-8 -8 16 16" width="12" height="12" aria-hidden="true">
+                <path class="dispatch-glyph-path" d="M-1,-6H1V2H-1Z M-1,4H1V7H-1Z" />
+              </svg>
+              <span class="dispatch-status" id="dispatch-status">等待接入</span>
+              <span class="dispatch-alert-tag" id="dispatch-alert-tag" hidden>新</span>
+            </span>
+            <span class="dispatch-title" id="dispatch-title">来报终端未接入</span>
+            <span class="dispatch-meta" id="dispatch-meta">待机 · 暂无来报</span>
+          </span>
+        </button>
+
+        <!-- Red Armrest Button: 拟令 (x318, y297) -->
+        <button
+          type="button"
+          class="phys-hitbox armrest-btn btn-decree"
+          id="btn-decree"
+          data-testid="btn-decree"
+          aria-label="拟令"
+        >拟令</button>
+
+        <!-- Tilted Pause/Run Lever at x440, y283 -->
+        <button
+          type="button"
+          class="phys-hitbox pause-lever"
+          id="pause-lever"
+          data-testid="pause-lever"
+          aria-label="暂停或运行"
+          aria-pressed="false"
+        ><span class="lever-indicator"></span></button>
+
+        <!-- Red Armrest Button: 调阅 (x480, y297) -->
+        <button
+          type="button"
+          class="phys-hitbox armrest-btn btn-directory"
+          id="btn-directory"
+          data-testid="btn-directory"
+          aria-label="调阅案卷柜"
+        >调阅</button>
+
+        <button type="button" class="phys-hitbox records-detent" id="records-detent" aria-haspopup="dialog" aria-label="调阅案卷柜">调阅</button>
+        <!-- Push-in / Return Detent on CRT Frame -->
+        <button
+          type="button"
+          class="studio-pull"
+          id="zoom-toggle"
+          data-testid="zoom-toggle"
+          aria-label="推近或返回中央屏"
+          aria-pressed="false"
+        ></button>
+
+        <!-- Bottom Central 5-Notch Slider (x344..441, y350..380) -->
+        <div
+          class="desk-slider"
+          id="speed-slider"
+          data-testid="speed-slider"
+          role="slider"
+          tabindex="0"
+          aria-label="时间倍率滑轨"
+          aria-valuemin="1"
+          aria-valuemax="5"
+          aria-valuenow="1"
+        >
+          <div class="slider-track-line"></div>
+          <button type="button" class="slider-notch" data-speed="1" data-testid="speed-notch-1" aria-label="1倍速">1</button>
+          <button type="button" class="slider-notch" data-speed="2" data-testid="speed-notch-2" aria-label="2倍速">2</button>
+          <button type="button" class="slider-notch" data-speed="3" data-testid="speed-notch-3" aria-label="3倍速">3</button>
+          <button type="button" class="slider-notch" data-speed="4" data-testid="speed-notch-4" aria-label="4倍速">4</button>
+          <button type="button" class="slider-notch" data-speed="5" data-testid="speed-notch-5" aria-label="5倍速">5</button>
+          <div class="slider-puck" id="slider-puck" data-testid="slider-puck"></div>
+        </div>
+
+        <!-- Central CRT Screen Aperture (x221..516, y27..178) -->
+        <section class="crt-screen" id="crt-screen" data-testid="crt-screen" aria-label="中央显示终端">
+          <div class="crt-scanlines"></div>
+
+          <nav class="crt-rail" aria-label="终端频道">
+            <div class="crt-channels" role="tablist" data-bureau-tabs>
+              <button type="button" class="crt-tab" role="tab" data-channel="map" data-testid="channel-map" aria-selected="true">地图</button>
+              <button type="button" class="crt-tab" role="tab" data-channel="finance" data-testid="channel-finance" aria-selected="false">财政</button>
+              <button type="button" class="crt-tab" role="tab" data-channel="regions" data-testid="channel-regions" aria-selected="false">三区</button>
+              <button type="button" class="crt-tab" role="tab" data-channel="events" data-testid="channel-events" aria-selected="false">事件</button>
+              <button type="button" class="crt-tab" role="tab" data-channel="institutions" data-testid="channel-institutions" aria-selected="false">机构</button>
+            </div>
+            <span class="crt-meta-tag" id="crt-status-tag" data-testid="crt-status-tag">待命</span>
+          </nav>
+
+          <div class="crt-body">
+            <!-- Map Channel -->
+            <div class="crt-view" id="view-map" data-testid="view-map">
+              <div class="map-layout">
+                <div class="map-canvas-wrap">
+                  <svg
+                    id="atlas-svg"
+                    class="map-svg"
+                    data-testid="atlas-svg"
+                    viewBox="0 0 1586 992"
+                    preserveAspectRatio="xMidYMid meet"
+                    role="group"
+                    aria-label="国家专题地图"
+                  >
+                    <defs>
+                      <pattern id="hatch-stock" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                        <line x1="0" y1="0" x2="0" y2="14" stroke="#f2b866" stroke-width="4" stroke-opacity="0.72" />
+                      </pattern>
+                    </defs>
+                    <image
+                      href="/atlas/terrain.webp"
+                      x="0"
+                      y="0"
+                      width="1586"
+                      height="992"
+                      preserveAspectRatio="none"
+                    />
+                    <g id="atlas-polygons-layer" data-testid="atlas-polygons-layer"></g>
+                    <g id="atlas-overlay-layer" data-testid="atlas-overlay-layer"></g>
+                    <g id="event-markers-layer" data-testid="event-markers-layer"></g>
+                  </svg>
+                </div>
+
+                <aside class="map-side" aria-label="专题与图例">
+                  <div class="topic-list" role="group" aria-label="地图专题切换">
+                    <button type="button" class="topic-chip" data-topic="terrain" data-testid="map-topic-terrain" aria-pressed="true">地形</button>
+                    <button type="button" class="topic-chip" data-topic="population" data-testid="map-topic-population" aria-pressed="false">人口</button>
+                    <button type="button" class="topic-chip" data-topic="satisfaction" data-testid="map-topic-satisfaction" aria-pressed="false">满意度</button>
+                    <button type="button" class="topic-chip" data-topic="production" data-testid="map-topic-production" aria-pressed="false">生产资料</button>
+                  </div>
+                  <button type="button" id="compact-legend" aria-controls="map-legend" aria-expanded="false">图例</button>
+                  <div id="studio-focus-host"></div>
+                  <div class="map-legend" id="map-legend" data-testid="map-legend">
+                    <div id="legend-title">地理态势</div>
+                    <div class="legend-bar" id="legend-bar"></div>
+                    <div class="legend-scale">
+                      <span id="legend-min">低</span>
+                      <span id="legend-unit">态势</span>
+                      <span id="legend-max">高</span>
+                    </div>
+                    <div class="legend-note" id="legend-note">缺测≠0 · 三地锚点</div>
+                    <a id="national-atlas" href="/atlas/?topic=terrain">地图</a>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <!-- Finance Channel (#finance-page must exist with non-zero height) -->
+            <div class="crt-view" id="view-finance" data-testid="view-finance" hidden>
+              <div id="finance-page" data-testid="finance-page">
+              </div>
+            </div>
+
+            <!-- Regions Channel (#regions-page must exist with non-zero height) -->
+            <div class="crt-view" id="view-regions" data-testid="view-regions" hidden>
+              <div id="regions-page" data-testid="regions-page">
+              </div>
+            </div>
+            <!-- Events Channel (#events-page) -->
+            <div class="crt-view" id="view-events" data-testid="view-events" hidden>
+              <div id="events-page" data-testid="events-page">
+              </div>
+            </div>
+            <div class="crt-view" id="view-decree" data-testid="view-decree" hidden>
+              <div class="decree-crt-bar"><button type="button" class="decree-crt-btn" id="decree-back">返回</button></div>
+              <aside id="decree-context" aria-label="起草依据" hidden></aside>
+              <div id="decree-screen-slot"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="mobile-monitor" hidden></div>
+    <!-- Portrait Mobile (390x844) Bottom Duty Strip preserving discoverable time/decree/directory -->
+    <section class="mobile-duty-strip" id="mobile-duty-strip" data-testid="mobile-duty-strip" aria-label="政务操作">
+      <div class="mobile-row">
+        <span id="mob-date" role="img" aria-label="正在读取日期"></span>
+        <span id="mob-status">正在接入</span>
+      </div>
+      <div class="mobile-row">
+        <button type="button" class="mobile-btn" id="mob-pause" data-testid="mob-pause">暂停/继续</button>
+        <button type="button" class="mobile-btn" id="mob-speed-cycle" data-testid="mob-speed-cycle">倍速 1x</button>
+        <button type="button" class="mobile-btn is-red" id="mob-decree" data-testid="mob-decree">拟令</button>
+        <button type="button" class="mobile-btn" id="mob-directory" data-testid="mob-directory">调阅</button>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="/studio/instruments.js"></script>
+  <script defer src="/studio/report-desk.js"></script>
+  <script defer src="/studio/ministry-inbox.js"></script>
+  <script defer src="/studio/studio.js"></script>
+  <script defer src="/studio/map-aperture.js"></script>
+</body>
+</html>

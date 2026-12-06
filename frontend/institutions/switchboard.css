@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.5 "Courier New", "Songti SC", "SimSun", "Microsoft YaHei", serif;
+  color: #272c28;
+  background: #313634;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:where(a, button, input, summary):focus-visible { outline: 3px solid #b36a20; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.top-bar {
+  flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px;
+  color: #f1ecdd; background: #313634; border-bottom: 3px solid #1f2320; padding: 9px 16px;
+}
+.top-bar h1 { margin: 0 auto 0 0; font-size: clamp(17px, 2.4vw, 22px); }
+.top-bar a { color: #e4d9bf; text-decoration: none; }
+.top-bar a:hover { text-decoration: underline; }
+#clock { color: #d4c9af; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 40%) minmax(0, 1fr); }
+.directory-pane, .dossier-pane { min-width: 0; overflow-y: auto; scrollbar-color: #928a76 #ded7c8; }
+.directory-pane { background: #eae4d7; border-right: 4px double #6f7166; padding: clamp(12px, 1.55vw, 23px); }
+.dossier-pane { padding: clamp(16px, 3vw, 44px); background: #d2ccbd; }
+.directory-search { display: flex; align-items: center; gap: 10px; margin-bottom: .8rem; font-weight: bold; font-size: .9rem; }
+.directory-search input { flex: 1; width: 0; min-width: 0; background: #f7f3e7; border: 1px solid #766f5e; padding: 6px 9px; }
+#directory-status:not(:empty) { padding: .5rem; margin-bottom: .7rem; background: #e6dac0; }
+.sb-idle, .sb-panel { max-width: 790px; margin: 0 auto; }
+.sb-actions { justify-content: flex-end; }
+.sb-btn { min-height: 36px; }
+.sb-exchange-section h3 { margin: 16px 2px 0; color: #e0e6d9; font-size: 14px; line-height: 1.5; }
+@media(max-width:760px) {
+  .top-bar { padding: 8px 12px; column-gap: 10px; }
+  .top-bar a { font-size: .85rem; }
+  .workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+  .directory-pane { border-right: 0; }
+  .workspace[data-pane="roster"] .dossier-pane, .workspace[data-pane="dossier"] .directory-pane { display: none; }
+  .dossier-pane { padding: 14px; }
+  .sb-btn, .sb-card { min-height: 44px; }
+}
+

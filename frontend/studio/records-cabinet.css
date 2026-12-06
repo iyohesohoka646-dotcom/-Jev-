@@ -1,0 +1,281 @@
+/* 值班室 4 个实物交互入口局部样式（不覆盖房间原图与整体色系） */
+
+
+.studio-pixel-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  image-rendering: pixelated;
+}
+.records-detent {display:none}
+.duty-room.is-zoomed:not(.is-mobile-near) .records-detent {
+  display:block;left:67.3%;top:28%;width:2.7%;height:6%;
+  color:#423b35;text-shadow:0 1px #e8d9bd;font:600 clamp(8px,.65vw,11px)/1 var(--civic-font-sans,sans-serif);white-space:nowrap;
+  box-sizing: border-box;
+  border: 1px solid rgba(66, 59, 53, 0.25);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(245, 237, 222, 0.72) 0%, rgba(212, 200, 180, 0.56) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 251, 242, 0.7),
+    inset 0 -1px 0 rgba(66, 59, 53, 0.2),
+    0 1px 1.5px rgba(66, 59, 53, 0.16);
+  pointer-events: auto;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) .records-detent:hover,
+.duty-room.is-zoomed:not(.is-mobile-near) .records-detent:focus-visible {
+  border-color: rgba(66, 59, 53, 0.42);
+  background: linear-gradient(180deg, rgba(250, 243, 230, 0.84) 0%, rgba(220, 208, 188, 0.66) 100%);
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) .records-detent:active {
+  background: linear-gradient(180deg, rgba(208, 196, 176, 0.72) 0%, rgba(232, 222, 204, 0.62) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(66, 59, 53, 0.28),
+    0 0.5px 1px rgba(66, 59, 53, 0.12);
+}
+.duty-room.is-zoomed:not(.is-mobile-near) .studio-hotspot {visibility:hidden}
+
+/* 4 个可交互实物热区 */
+.studio-hotspot {
+  position: absolute;
+  left:var(--prop-left);
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.studio-hotspot-label {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: #efe7d8;
+  background: rgba(24, 27, 38, 0.86);
+  border: 1px solid rgba(212, 155, 75, 0.55);
+  border-radius: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+
+/* 入口 1：档案盘架（调阅） */
+.studio-hotspot[data-entry="docket"] {
+  border-bottom-color: rgba(200, 90, 50, 0.35);
+}
+
+/* 入口 2：值班动态台账架（动态） */
+.studio-hotspot[data-entry="events"] {
+  border-bottom-color: rgba(212, 155, 75, 0.35);
+}
+
+/* 入口 3：月报合订匣（月报） */
+.studio-hotspot[data-entry="reports"] {
+  border-bottom-color: rgba(207, 197, 180, 0.35);
+}
+
+/* 入口 4：值守规程夹（说明） */
+.studio-hotspot[data-entry="help"] {
+  border-bottom-color: rgba(154, 160, 168, 0.35);
+}
+
+/* 鼠标悬停与键盘聚焦清晰指示 */
+.studio-hotspot:hover,
+.studio-hotspot:focus-visible {
+  outline: none;
+  border-color: #e6b566;
+  background: rgba(230, 181, 102, 0.14);
+}
+
+.studio-hotspot:hover .studio-hotspot-label,
+.studio-hotspot:focus-visible .studio-hotspot-label {
+  opacity: 1;
+  color: #fff8eb;
+  background: rgba(34, 28, 25, 0.96);
+  border-color: #e6b566;
+}
+
+.studio-hotspot:focus-visible {
+  box-shadow: 0 0 0 2px rgba(24, 27, 38, 0.9), 0 0 0 4px #e6b566;
+}
+
+/* 大屏近景模式下保持标签清晰不糊 */
+.duty-room.is-zoomed .studio-hotspot-label {
+  font-size: 12px;
+  padding: 2px 6px;
+}
+
+/* 390px 竖屏及窄屏手机：保证至少 44px 命中区与可读文字 */
+@media (max-width: 480px) {
+  .studio-hotspot {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+  /* Expand the folio to its left. The neighboring ledger keeps its own right-hand bay. */
+  .studio-hotspot[data-entry="reports"] {
+    left:auto;
+    right:calc(100% - var(--prop-right) + 2px);
+  }
+
+  .studio-hotspot-label {
+    display: none;
+  }
+
+
+}
+.studio-magnifier-dialog {margin:auto;max-height:calc(100dvh - 16px);overflow:auto}
+
+/* 原生放大镜 <dialog> 样式 */
+.studio-magnifier-dialog {
+  max-width: min(440px, calc(100vw - 24px));
+  width: 100%;
+  padding: 0;
+  border: 2px solid #8a5935;
+  border-radius: 4px;
+  background: #1d212e;
+  color: #efe7d8;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+.studio-magnifier-dialog::backdrop {
+  background: rgba(11, 13, 20, 0.72);
+}
+
+.studio-mag-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.studio-mag-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio-mag-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5ead6;
+}
+
+.studio-mag-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #6d523b;
+  border-radius: 3px;
+  background: #292e3f;
+  color: #efe7d8;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.studio-mag-close:focus-visible,
+.studio-mag-close:hover {
+  border-color: #e6b566;
+  background: #363c52;
+  outline: none;
+}
+
+.studio-mag-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.studio-mag-tab {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #485066;
+  border-radius: 3px;
+  background: #252a3a;
+  color: #dcd3c2;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.studio-mag-tab.is-active,
+.studio-mag-tab[aria-pressed="true"] {
+  border-color: #e6b566;
+  background: #5b3922;
+  color: #fff6e5;
+}
+
+.studio-mag-tab:focus-visible,
+.studio-mag-tab:hover {
+  border-color: #e6b566;
+  outline: none;
+}
+
+.studio-mag-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid #394054;
+  border-radius: 3px;
+  background: #151822;
+}
+
+.studio-mag-svg {
+  width: min(260px, 100%);
+  height: auto;
+  max-height: 140px;
+  image-rendering: pixelated;
+}
+
+.studio-mag-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+
+
+.studio-mag-summary {
+  color: #f3e9d8;
+}
+
+.studio-mag-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.studio-mag-primary {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #e6b566;
+  border-radius: 3px;
+  background: #c85a32;
+  color: #fff9ef;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-mag-primary:hover,
+.studio-mag-primary:focus-visible {
+  background: #d9673c;
+  outline: 2px solid #e6b566;
+  outline-offset: 2px;
+}

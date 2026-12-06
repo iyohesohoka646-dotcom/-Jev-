@@ -1,0 +1,409 @@
+.focus-monitor[hidden],
+.focus-atlas[hidden],
+.focus-atlas [hidden] {
+  display: none !important;
+}
+
+#view-map.has-district-focus :is(#map-legend,#compact-legend) { display:none }
+#crt-screen .district-hit[aria-pressed="true"] {
+  stroke: var(--px-paper,#f0e0be);
+  stroke-width: 3px;
+  stroke-dasharray: 7 2;
+  vector-effect: non-scaling-stroke;
+}
+#crt-screen .district-hit:focus-visible {
+  outline:none;
+  stroke:var(--px-focus,#f0c986);
+  stroke-width:3px;
+  vector-effect:non-scaling-stroke;
+}
+#atlas-focus-host {pointer-events:auto}
+#atlas-focus-host :is(select,button) {min-height:28px}
+#studio-focus-host {min-width:0}
+#atlas-focus-host.focus-atlas {max-height:min(30dvh,280px);max-width:min(100%,560px);overflow:auto;align-content:flex-start}
+.duty-room.is-zoomed #crt-screen .crt-rail {
+  min-height: 15px;
+  padding: 1px 4px;
+  gap: 4px;
+}
+
+.duty-room.is-zoomed #crt-screen .crt-channels {
+  gap: 2px;
+}
+
+.duty-room.is-zoomed #crt-screen .crt-tab {
+  font-size: 7.5px;
+  line-height: 1.1;
+  min-height: 14px;
+  padding: 1px 4px;
+}
+
+.duty-room.is-zoomed #crt-screen .crt-meta-tag {
+  font-size: 7px;
+}
+
+.duty-room.is-zoomed #crt-screen .map-side {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 4px;
+  min-height: 20px;
+  max-height: 24px;
+}
+
+.duty-room.is-zoomed #crt-screen .topic-list {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.duty-room.is-zoomed #crt-screen .topic-chip {
+  font-size: 7.5px;
+  line-height: 1.1;
+  min-height: 15px;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
+
+.duty-room.is-zoomed #crt-screen #studio-focus-host.focus-monitor {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 15px;
+  padding: 1px 4px;
+  gap: 3px;
+  font-size: 7.5px;
+  line-height: 1.1;
+}
+
+.duty-room.is-zoomed #crt-screen #studio-focus-host .focus-monitor__text {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.duty-room.is-zoomed #crt-screen #studio-focus-host .focus-monitor__btn {
+  min-height: 14px;
+  padding: 0 3px;
+  font-size: 7px;
+  line-height: 1.1;
+}
+
+#studio-focus-host.focus-monitor {flex-wrap:nowrap;justify-content:space-between;white-space:nowrap;overflow:hidden;min-height:28px;gap:3px 6px}
+#crt-screen .has-district-focus .map-side {display:flex;align-items:center;gap:4px;min-height:20px;max-height:none;overflow:visible}
+#mobile-monitor #crt-screen .has-district-focus .map-side {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;padding:4px 6px;max-height:none;overflow:visible}
+#mobile-monitor #crt-screen .has-district-focus .topic-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#mobile-monitor #crt-screen .topic-chip {min-height:36px;font-size:12px;padding:0 4px;white-space:nowrap}
+#mobile-monitor #studio-focus-host.focus-monitor {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 6px;padding:4px 6px;font-size:13px;line-height:1.3;white-space:normal;height:auto;max-height:none;min-height:36px}
+#mobile-monitor #studio-focus-host .focus-monitor__text {flex:1 1 100%;overflow:visible;text-overflow:clip;white-space:normal;font-weight:600}
+#mobile-monitor #studio-focus-host.focus-monitor :is(button,a) {min-height:36px;font-size:12px;padding:0 10px}
+#crt-screen #view-regions:has(#studio-focus-host:not([hidden])) #regions-page {height:44%;flex:none}
+#crt-screen #view-regions #studio-focus-host {flex:1;min-height:0;overflow:auto;align-content:flex-start}
+
+.incident-marker {
+  pointer-events: bounding-box;
+}
+.incident-marker:focus-visible {
+  outline: none;
+}
+.incident-marker:focus-visible > .incident-marker__hit,
+.incident-marker.is-selected {
+  outline: 2px solid #fff3c4;
+}
+
+.atlas-event-layer {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.atlas-event-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  gap: 2px;
+  padding: 2px 6px;
+  background: var(--ev-bg, #e3a244);
+  color: var(--ev-fg, #1b1409);
+  border: 2px solid var(--ev-bd, #fff1d0);
+  border-radius: 0;
+  font: 700 11px/1.15 inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 12;
+}
+.atlas-event-pin.is-selected,
+.atlas-event-pin:focus-visible {
+  outline: 2px solid #fff7dc;
+  outline-offset: 1px;
+}
+
+.focus-atlas__events-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+#events-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.45rem 0.55rem;
+  box-sizing: border-box;
+  color: var(--px-paper-alt, #e7f6ee);
+  font-size: 0.82rem;
+}
+#events-page :is(.district-bulletin__head, .district-event-picker) {
+  display: none !important;
+}
+#events-page .events-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#events-page .events-head__title {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+#events-page .events-head__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#events-page .events-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#events-page .events-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0.14rem 0.45rem;
+  border: 1px solid rgba(158, 240, 200, 0.35);
+  background: rgba(10, 24, 19, 0.72);
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+#events-page .events-mode-btn.is-active {
+  border-color: var(--px-amber, #f2b866);
+  background: rgba(242, 184, 102, 0.22);
+}
+#events-page :is(.district-calls, .district-choices) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+  margin-top: 0.25rem;
+}
+#events-page .events-ministry-host {
+  min-width: 0;
+  max-width: 100%;
+}
+#events-page .events-ministry-section {
+  flex: 0 0 auto;
+  min-width: 0;
+  border-top: 1px dashed rgba(158, 240, 200, 0.32);
+  padding-top: 0.35rem;
+}
+#events-page .events-empty {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px dashed rgba(158, 240, 200, 0.35);
+  opacity: 0.9;
+  min-width: 0;
+}
+@media (max-width: 460px) {
+  #events-page {
+    padding: 0.35rem 0.4rem;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+  #events-page :is(.events-back-link, .events-toggle-btn, .events-locate-btn, .district-draft-decree, .events-item__pick) {
+    min-height: 36px;
+  }
+}
+.district-bulletin {width:100%;min-width:0;font:inherit;overflow-wrap:anywhere;line-height:1.4}
+.district-bulletin__head {display:flex;gap:.6em;align-items:center;border-top:1px solid currentColor;padding:.35em 0}
+.district-bulletin select {width:100%;max-width:100%;min-height:28px;color:var(--df-ctrl-fg,var(--atlas-ink,var(--px-paper-alt)));background:var(--df-ctrl-bg,var(--atlas-paper,var(--px-crt-bg)));border-color:var(--df-ctrl-bd,var(--atlas-paper-edge,var(--px-hull)));font:inherit}
+.district-bulletin :is(p,article) {margin:.3em 0}
+.district-calls,.district-choices {display:flex;flex-wrap:wrap;gap:.3em;margin-top:.3em}
+.district-call,.district-choices button {display:inline-flex;align-items:center;min-height:28px;padding:.15em .45em;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.district-choices button {min-height:28px;background:var(--df-choice-bg,var(--px-amber,var(--atlas-focus,var(--atlas-paper))));color:var(--df-choice-fg,var(--px-ink,var(--atlas-ink)));border-color:var(--df-ctrl-bd,var(--px-hull,var(--atlas-paper-edge)))}
+.district-bulletin [hidden],.district-receipt:empty,.district-calls:empty,.district-choices:empty {display:none!important}
+.district-event small {opacity:.85}
+@media(max-width:560px){
+  #atlas-focus-host.focus-atlas {position:fixed;bottom:100px;left:6px;width:calc(100% - 12px);max-height:26dvh}
+  .atlas-marker {flex-direction:column;gap:0}
+  .atlas-marker-meta:empty {display:none}
+  .district-call,.district-choices button {min-height:36px}
+}
+#studio-focus-host .focus-monitor__btn {min-height:24px}
+@media(max-width:420px){
+  :is(#atlas-focus-host,#studio-focus-host) .district-bulletin {padding:.45rem .55rem}
+  :is(#atlas-focus-host,#studio-focus-host) :is(.district-call,.district-choices button) {min-height:36px;padding:.25em .55em}
+}
+html[data-game-skin="studio"] .gd-atlas-link {color:inherit;text-underline-offset:.22em}
+
+/* 中央屏 CRT 值班扫读回执 */
+.focus-monitor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.6rem;
+  background: rgba(10, 26, 20, 0.92);
+  border: 1px solid rgba(158, 240, 200, 0.45);
+  color: #d8ffea;
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.focus-monitor__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-monitor__btn {
+  flex-shrink: 0;
+  padding: 0.18rem 0.5rem;
+  background: rgba(120, 220, 175, 0.16);
+  border: 1px solid rgba(168, 248, 210, 0.65);
+  color: #e6fff2;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.focus-monitor__btn:hover,
+.focus-monitor__btn:focus-visible {
+  background: rgba(158, 240, 200, 0.32);
+  outline: 1px solid #e6fff2;
+}
+
+/* 全国图册 纸面跨区对照条 */
+.focus-atlas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.7rem;
+  background: #f4ebd2;
+  border: 2px solid #554b36;
+  box-shadow: 0 2px 6px rgba(45, 38, 24, 0.18);
+  color: #2b2418;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.focus-atlas__name {
+  font-weight: 700;
+  color: #1d180f;
+}
+
+.focus-atlas__reading {
+  padding-right: 0.25rem;
+}
+
+.focus-atlas__cmp-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.focus-atlas__cmp-label {
+  color: #5c503a;
+  font-size: 0.8rem;
+}
+
+.focus-atlas__select {
+  padding: 0.15rem 0.35rem;
+  background: #fbf6e8;
+  border: 1px solid #6e6147;
+  color: #2b2418;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.focus-atlas__diff {
+  font-weight: 600;
+  color: #3a2e1b;
+}
+
+.focus-atlas__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.focus-atlas__btn {
+  padding: 0.2rem 0.55rem;
+  background: #e6dac0;
+  border: 1px solid #554b36;
+  color: #2b2418;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.focus-atlas__btn.is-primary {
+  background: #4a3f2d;
+  color: #f7f0dc;
+}
+
+.focus-atlas__btn:hover,
+.focus-atlas__btn:focus-visible {
+  outline: 2px solid #2b2418;
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .focus-monitor {
+    font-size: 0.76rem;
+    padding: 0.28rem 0.45rem;
+  }
+  .focus-atlas {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.5rem;
+    gap: 0.3rem 0.5rem;
+  }
+  .focus-atlas__actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+}

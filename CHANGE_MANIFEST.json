@@ -1,0 +1,228 @@
+{
+  "release": "B政令解释与版本确认",
+  "date": "2026-12-06",
+  "base_archive": "tongji_hackson_2026(1).zip",
+  "base_archive_sha256": "e5ea277b732af34b5ffcd9a928fe24c8ee13d857f571a5a7abd6a37f7c43ca75",
+  "base_source_file_count": 78,
+  "modified_count": 21,
+  "added_count": 11,
+  "unchanged_count": 57,
+  "removed": [],
+  "changes": [
+    {
+      "path": "B_DECREE_PIPELINE.md",
+      "change": "added",
+      "sha256": "dc224ca28126c0e4c53574f2fc507fb9a3d8a933b0c111cc7b2dc6acd546bee1",
+      "size_bytes": 9863
+    },
+    {
+      "path": "B_JEV_INTEGRATION.md",
+      "change": "modified",
+      "sha256": "3a1f5fa6c2b08762a138fa2c9197de1fac67350e9b56bec189be4d51ab990a76",
+      "size_bytes": 2803,
+      "previous_sha256": "92b20d3ae6d6f195f8e5d95ccec53d67012c51982cc78ddcc558e56d7ab3dff7"
+    },
+    {
+      "path": "B_LUA_INTEGRATION.md",
+      "change": "modified",
+      "sha256": "368df61d57bb0f0122e8533ccce5d5698535e7ef15dc2117065719d44381b5a9",
+      "size_bytes": 1819,
+      "previous_sha256": "f20bd3ee3589daf51209cce9a6537fa20a7bdbd423ba5a9dc42c7ad61e111100"
+    },
+    {
+      "path": "B_OFFLINE.md",
+      "change": "modified",
+      "sha256": "07764472099773cb20b552346d177a2aaad6ce5cd557f5ce5b1201e8addfc6ae",
+      "size_bytes": 2096,
+      "previous_sha256": "49f81423aede15792bea110e5868cdffae0189d4f293835fc6cd7b844854144c"
+    },
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "be6a896861d59eedad7c76b8d39887e5c066ce3cfc7c41be060de41b4d6e4eca",
+      "size_bytes": 5675,
+      "previous_sha256": "658b31597015b577330d8d962d709f00cb6870127f961ffaef215da4eb9b311a"
+    },
+    {
+      "path": "REPAIR_NOTES.md",
+      "change": "added",
+      "sha256": "dba7ca2d63d0cd2f596f322a4b78c1a8281aa095d7a44fee42f9296a9e08d2ee",
+      "size_bytes": 6470
+    },
+    {
+      "path": "VERIFICATION.md",
+      "change": "added",
+      "sha256": "e5ad13af87df707512cb39d10c564ab6965c9d886ccd8bee31d4cce407447dad",
+      "size_bytes": 3172
+    },
+    {
+      "path": "docs/integration-protocol.md",
+      "change": "modified",
+      "sha256": "08c46c4788743b11b27845d22e8bf762aebe00fe7cb29f0eb354bfe2d269068f",
+      "size_bytes": 6240,
+      "previous_sha256": "22491a569d100cf40b6985c19b9108179faf42ca3845802aefed181cc0456643"
+    },
+    {
+      "path": "docs/live-api.md",
+      "change": "modified",
+      "sha256": "0825137ea3d25f3b8ab33bd43a9fc0655e4a7492abca0eb98406a705c43de843",
+      "size_bytes": 6847,
+      "previous_sha256": "aca2e6aa5b729c77c9d76f4c89aead0a5ec228483fb71bb0bf4380cb1ee1d790"
+    },
+    {
+      "path": "docs/交互与报告设计.md",
+      "change": "modified",
+      "sha256": "3618ec3d9a3fcdf47c60f5c656b997a3b53126de7d0565afdbfb8bbdbdf7d68f",
+      "size_bytes": 10074,
+      "previous_sha256": "e67dc858194f974e6bc8e8b2a0ba63c915ed28585f83d656cc026249db5eed4b"
+    },
+    {
+      "path": "frontend/decree.js",
+      "change": "modified",
+      "sha256": "57fba8948f590885fce54c56c99139bb0b0c98a7f1053c295dcf6e6dbf1860bf",
+      "size_bytes": 33119,
+      "previous_sha256": "c66a24d5b63ec229ce94cb0d4d2fb025d4ec49b0a58cd6ed8f0b9e95d4248dcf"
+    },
+    {
+      "path": "frontend/index.html",
+      "change": "modified",
+      "sha256": "c8d45645014fe1b0f5adb613927c23b1fca49a31b449932c8a1f3003d3130ac9",
+      "size_bytes": 45057,
+      "previous_sha256": "24bd699bb3711b1eb92ceed8c925ba177ad15d0c6607e843c3ce9845a78385f5"
+    },
+    {
+      "path": "frontend/reports.js",
+      "change": "modified",
+      "sha256": "ec3958cb726f717f6dfe991802dce7583051f7967bda098b1eaad8146ca53901",
+      "size_bytes": 17285,
+      "previous_sha256": "bcfd991193e2730b7bebfed0e868228c5e2b91bf78e29173b1ca3d2f45fd4856"
+    },
+    {
+      "path": "lua_kernel/governance/decree.lua",
+      "change": "modified",
+      "sha256": "2419944a69d37e38aa86cd2f0c6a61aee3473a018b48238e167686215783ef7d",
+      "size_bytes": 15550,
+      "previous_sha256": "083ad040ec0ddb35c5687bbd8bd6206391b8dd2d495e6634d607163ddf874a1a"
+    },
+    {
+      "path": "lua_kernel/governance/validation.lua",
+      "change": "modified",
+      "sha256": "00490042e3265ed5502a1fbe80ec717c6b6fd2e71d0c41a86f602146c8629499",
+      "size_bytes": 4880,
+      "previous_sha256": "02948b4ef3b291be641d1892ef52ea6f00823160cc61a4ecb0d20c9dbd7dc25d"
+    },
+    {
+      "path": "lua_kernel/main.lua",
+      "change": "modified",
+      "sha256": "3a421fadb353e8069890ef4067335fcaef782ffb3c37c4214757e1760a68b04b",
+      "size_bytes": 20687,
+      "previous_sha256": "0bf7617ee0e6526997c3ca46cccce1bf6bb603d6e30940ada32ff0fea583e74d"
+    },
+    {
+      "path": "package.json",
+      "change": "modified",
+      "sha256": "e6cae21140f508a1be0241a7d5963e64abca331c325bc9a1d23a9f400ba3b342",
+      "size_bytes": 331,
+      "previous_sha256": "ef54d9b1b7c16e92f42c4db1ef45741ca6051efdece1f5a7ce26e4b2c0e23010"
+    },
+    {
+      "path": "server/commands.mjs",
+      "change": "modified",
+      "sha256": "d17bc9112c37e11d9db3f219bce529f08f6c4573380b13d0cd0dd7bd03de0bea",
+      "size_bytes": 3673,
+      "previous_sha256": "f66da761dcf9c46de379bebba238a20d91871228e77e682ddf7eae97c263fb8a"
+    },
+    {
+      "path": "server/decision-worker.mjs",
+      "change": "modified",
+      "sha256": "00735cbffbb3f586bf64b8937f4693c4376b625cf3034982bcd498f463af8ca4",
+      "size_bytes": 5754,
+      "previous_sha256": "4768d78e6c3b662ce503f2cba71b051c4668fa702590975b446c13168d4649f4"
+    },
+    {
+      "path": "server/decree-drafts.mjs",
+      "change": "added",
+      "sha256": "273b3bf82a3f0ada08afdc93409a3e0d26361eae2968503a51ac9d128243eaf9",
+      "size_bytes": 13345
+    },
+    {
+      "path": "server/errors.mjs",
+      "change": "added",
+      "sha256": "11f2a46cddf9e075d60de0c8d2cadfb33dda8bc77ce7dba36af5493d061df022",
+      "size_bytes": 127
+    },
+    {
+      "path": "server/game.mjs",
+      "change": "modified",
+      "sha256": "1a7629b7e66d1f12a7da96559d8ac4dc25c79970f8d75ca5b622404344aa26bb",
+      "size_bytes": 11505,
+      "previous_sha256": "b9dce03ad5c36ec5fc02923cf63551101b8372a6afc42fe0e70e25587ef8f7ac"
+    },
+    {
+      "path": "server/main.mjs",
+      "change": "modified",
+      "sha256": "2bf17bb241fecc9b28e996ce9443e5fe4887857b1902351a1ab79bedf22b38cc",
+      "size_bytes": 12675,
+      "previous_sha256": "b5014f066841e97a0f93f4b0ad8ebc0f983e623c70bd38f1c36d71ac7b453a98"
+    },
+    {
+      "path": "server/worker.lua",
+      "change": "modified",
+      "sha256": "705257d0e3dd57bcaa3e10d1641faddcdb777cb8b843a2e1eaf69888459536d6",
+      "size_bytes": 1956,
+      "previous_sha256": "1d5926fff331d921ee3a01d530f94d6e13d9ef2926cf498f28b505905e8c5a64"
+    },
+    {
+      "path": "services/decision_worker.py",
+      "change": "modified",
+      "sha256": "f8c42e1c8c243040eb4ec67ff6db69c00f98382eb70815f70db0c33b42d91ffa",
+      "size_bytes": 14668,
+      "previous_sha256": "1908c00c7fb8bd378ed2e35ec77cac6d7523c14201f60c33d05ddb646c17c66e"
+    },
+    {
+      "path": "services/decree_interpreter.py",
+      "change": "added",
+      "sha256": "fe44d6d2a097991fbd34325ff3228760551a2fc5e054ccff8393648cee8dfbb4",
+      "size_bytes": 22563
+    },
+    {
+      "path": "tests/lua_decree_preview_checks.lua",
+      "change": "added",
+      "sha256": "6541a3cacd4db5d8ca9339067e816d202a4705ea7e36907b95d2ef7bff6f5a76",
+      "size_bytes": 7351
+    },
+    {
+      "path": "tests/node_decree_frontend.mjs",
+      "change": "added",
+      "sha256": "2bc9cfd698d9f51f94423fe4ad56e6dd4ed94718009155ea6ea691f126ca9b74",
+      "size_bytes": 14652
+    },
+    {
+      "path": "tests/node_decrees.mjs",
+      "change": "added",
+      "sha256": "a840e8a18c04f45aad0cb2f297b5c6b9d19c2ad3ade94bc43c2d647f26cfcac4",
+      "size_bytes": 12399
+    },
+    {
+      "path": "tests/node_integration.mjs",
+      "change": "modified",
+      "sha256": "688627340a832c2139386173ccc971c7f2d07af127ce26b1f36ae8393b94de2c",
+      "size_bytes": 10412,
+      "previous_sha256": "3e3957b819adb241c7829e0f09f8e94f58a2f1317eef9bb7ffb72486c3313747"
+    },
+    {
+      "path": "tests/test_decree_interpreter.py",
+      "change": "added",
+      "sha256": "c1945b8ff6f1506772269272e7f8bc0473563f306f49d70c098d86361ca29eb5",
+      "size_bytes": 13801
+    }
+  ],
+  "manifest_note": "CHANGE_MANIFEST.json itself is added and excluded from its own hash list.",
+  "verification": {
+    "python_passed": 47,
+    "node_passed": 25,
+    "lua_regression_passed": 14,
+    "lua_decree_preview_passed": 10,
+    "paid_model_calls": 0
+  }
+}

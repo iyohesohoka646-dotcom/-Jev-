@@ -1,0 +1,584 @@
+/* crt-panels.css - 《国家模拟器》共享像素工业窗口与文书组件样式 */
+:root {
+  --px-ink: #1e252a;
+  --px-ink-soft: #38434b;
+  --px-ink-muted: #5d6b75;
+  --px-hull-dark: #434b52;
+  --px-hull: #67717a;
+  --px-hull-mid: #8b959e;
+  --px-hull-light: #b6bfc6;
+  --px-bezel-hi: #d8dee2;
+  --px-paper: #efe9dc;
+  --px-paper-alt: #e4dccb;
+  --px-paper-deep: #d4c9b2;
+  --px-crt-bg: #182328;
+  --px-crt-panel: #213037;
+  --px-phosphor: #6fa89c;
+  --px-phosphor-dim: #46726a;
+  --px-amber: #c28b46;
+  --px-amber-deep: #8c5e28;
+  --px-crimson: #a8564b;
+  --px-crimson-deep: #72362f;
+  --px-teal: #4c828c;
+  --px-focus: #5a8f99;
+
+  --font-px-sans: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+  --font-px-mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --px-shadow-win: 3px 3px 0 rgba(27, 33, 38, .28);
+
+  --px-shadow-card: 2px 2px 0 rgba(27, 33, 38, .18);
+
+  --px-recess:
+    inset 2px 2px 0 0 var(--px-ink),
+    inset -2px -2px 0 0 var(--px-bezel-hi);
+}
+
+/* 共享对话框基础像素壳体：保持原隐藏/打开状态，不默认展开 */
+html[data-game-skin] dialog.game-details,
+html[data-game-skin] dialog.rep-dlg,
+html[data-game-skin] dialog.sec-dialog {
+  box-sizing: border-box;
+  padding: 0;
+  border: 2px solid var(--px-bezel-hi);
+  border-image: none;
+  border-radius: 0;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  font-family: var(--font-px-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: var(--px-shadow-win);
+  overflow: hidden;
+}
+
+html[data-game-skin] dialog.game-details::backdrop,
+html[data-game-skin] dialog.rep-dlg::backdrop,
+html[data-game-skin] dialog.sec-dialog::backdrop {
+  background: rgba(33, 40, 45, 0.46);
+  backdrop-filter: none;
+}
+
+html[data-game-skin] dialog * ,
+html[data-game-skin] .cr-shell *,
+html[data-game-skin] #decreeDock *,
+html[data-game-skin] #view-decree *,
+html[data-game-skin] .decree-crt-bar * {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+/* 等宽数字与指标统一 */
+html[data-game-skin] .gd-kpis strong,
+html[data-game-skin] .gd-kpis .num,
+html[data-game-skin] .dd-n,
+html[data-game-skin] .dd-raw,
+html[data-game-skin] .rep-dlg table td,
+html[data-game-skin] .game-details table td,
+html[data-game-skin] .cr-shell table td,
+html[data-game-skin] .sec-meta code,
+html[data-game-skin] .sec-meta .num {
+  font-family: var(--font-px-mono), var(--font-px-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 像素阶梯窗头与角标分件 */
+html[data-game-skin] .gd-head,
+html[data-game-skin] .rep-hd,
+html[data-game-skin] .sec-head,
+html[data-game-skin] .cr-top,
+html[data-game-skin] .decree-crt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--px-hull);
+  color: var(--px-paper);
+  border-bottom: 3px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 0 var(--px-hull-light);
+  position: relative;
+}
+
+html[data-game-skin] .gd-head::before,
+html[data-game-skin] .rep-hd::before,
+html[data-game-skin] .sec-head::before,
+html[data-game-skin] .cr-top::before {
+  content: "";
+  flex: 0 0 8px;
+  height: 16px;
+  background: var(--px-amber);
+  box-shadow: 0 2px 0 var(--px-ink), 0 -2px 0 var(--px-ink);
+}
+
+html[data-game-skin] .gd-head h2,
+html[data-game-skin] .rep-title,
+html[data-game-skin] .sec-head h2,
+html[data-game-skin] .sec-head h3,
+html[data-game-skin] .cr-top h1,
+html[data-game-skin] .cr-top h2,
+html[data-game-skin] .dd-h {
+  margin: 0;
+  font-family: var(--font-px-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--px-paper);
+  text-shadow: 1px 1px 0 var(--px-ink);
+}
+
+/* 像素控制按钮：返回、关闭、常规操作与主操作 */
+html[data-game-skin] .gd-back,
+html[data-game-skin] .gd-close,
+html[data-game-skin] .sec-close,
+html[data-game-skin] .rep-btn,
+html[data-game-skin] .gd-buttons button,
+html[data-game-skin] .sec-grid button,
+html[data-game-skin] .sec-grid a,
+html[data-game-skin] .cr-btn,
+html[data-game-skin] .dd-btn,
+html[data-game-skin] #decree-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 12px;
+  font-family: var(--font-px-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--px-ink);
+  background: var(--px-paper-alt);
+  border: 2px solid var(--px-ink);
+  box-shadow:
+    inset 2px 2px 0 0 #eef2ea,
+    inset -2px -2px 0 0 var(--px-hull-light),
+    2px 2px 0 0 var(--px-ink);
+  transition: none;
+}
+
+@media (max-width: 767px) {
+  html[data-game-skin] .gd-back,
+  html[data-game-skin] .gd-close,
+  html[data-game-skin] .sec-close,
+  html[data-game-skin] .rep-btn,
+  html[data-game-skin] .gd-buttons button,
+  html[data-game-skin] .sec-grid button,
+  html[data-game-skin] .sec-grid a,
+  html[data-game-skin] .cr-btn,
+  html[data-game-skin] .dd-btn,
+  html[data-game-skin] #decree-back {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 14px;
+  }
+}
+
+html[data-game-skin] .gd-back:hover,
+html[data-game-skin] .gd-close:hover,
+html[data-game-skin] .sec-close:hover,
+html[data-game-skin] .rep-btn:hover,
+html[data-game-skin] .gd-buttons button:hover,
+html[data-game-skin] .sec-grid button:hover,
+html[data-game-skin] .sec-grid a:hover,
+html[data-game-skin] .cr-btn:hover,
+html[data-game-skin] .dd-btn:hover,
+html[data-game-skin] #decree-back:hover {
+  background: #f4eee3;
+  box-shadow:
+    inset 2px 2px 0 0 #ffffff,
+    inset -2px -2px 0 0 var(--px-hull-mid),
+    2px 2px 0 0 var(--px-ink);
+}
+
+html[data-game-skin] .gd-back:active,
+html[data-game-skin] .gd-close:active,
+html[data-game-skin] .sec-close:active,
+html[data-game-skin] .rep-btn:active,
+html[data-game-skin] .gd-buttons button:active,
+html[data-game-skin] .sec-grid button:active,
+html[data-game-skin] .sec-grid a:active,
+html[data-game-skin] .cr-btn:active,
+html[data-game-skin] .dd-btn:active,
+html[data-game-skin] #decree-back:active {
+  transform: translate(2px, 2px);
+  background: var(--px-paper-deep);
+  box-shadow:
+    inset 2px 2px 0 0 var(--px-ink),
+    inset -1px -1px 0 0 var(--px-bezel-hi);
+}
+
+html[data-game-skin] .rep-btn.primary,
+html[data-game-skin] .dd-btn.p,
+html[data-game-skin] .cr-btn.primary,
+html[data-game-skin] .cr-btn[data-primary="true"] {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow:
+    inset 2px 2px 0 0 #f7cf86,
+    inset -2px -2px 0 0 var(--px-amber-deep),
+    2px 2px 0 0 var(--px-ink);
+}
+
+html[data-game-skin] .rep-btn.primary:hover,
+html[data-game-skin] .dd-btn.p:hover,
+html[data-game-skin] .cr-btn.primary:hover {
+  background: #ebb25c;
+}
+
+html[data-game-skin] .rep-btn.primary:active,
+html[data-game-skin] .dd-btn.p:active,
+html[data-game-skin] .cr-btn.primary:active {
+  transform: translate(2px, 2px);
+  background: #c98c32;
+  box-shadow: inset 2px 2px 0 0 var(--px-ink);
+}
+
+html[data-game-skin] :is(dialog, #view-decree, .cr-shell) :is(button, a, input, select, textarea, [tabindex]):disabled,
+html[data-game-skin] :is(dialog, #view-decree, .cr-shell) :is(button, a, input, select, textarea)[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: inset 1px 1px 0 var(--px-hull-light) !important;
+}
+
+html[data-game-skin] :is(dialog, #view-decree, .cr-shell) :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--px-focus);
+  outline-offset: 2px;
+}
+
+/* 详情窗 .game-details 与独立机构页 .cr-shell */
+html[data-game-skin] .gd-scroll,
+html[data-game-skin] .rep-body,
+html[data-game-skin] .cr-main {
+  padding: 14px 16px;
+  overflow: auto;
+  max-height: calc(90vh - 54px);
+  background: var(--px-paper);
+  color: var(--px-ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--px-hull-mid) var(--px-paper-deep);
+}
+
+html[data-game-skin] .gd-content > * + *,
+html[data-game-skin] .rep-sec + .rep-sec,
+html[data-game-skin] .cr-main > * + * {
+  margin-top: 12px;
+}
+
+/* 指标排：仅轻分隔线与主数字突出，不给每个数字套粗框 */
+html[data-game-skin] .gd-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 12px;
+  background: var(--px-paper-alt);
+  border-top: 2px solid var(--px-hull-mid);
+  border-bottom: 2px solid var(--px-hull-mid);
+}
+
+html[data-game-skin] .gd-kpis > * {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 14px;
+  border-right: 1px dashed var(--px-hull-light);
+}
+
+html[data-game-skin] .gd-kpis > *:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+html[data-game-skin] .gd-kpis strong,
+html[data-game-skin] .gd-kpis .num {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--px-ink);
+}
+
+html[data-game-skin] .gd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-game-skin] .gd-note,
+html[data-game-skin] .sec-meta {
+  padding: 10px 12px;
+  background: var(--px-paper-alt);
+  border-left: 4px solid var(--px-teal);
+  color: var(--px-ink-soft);
+  font-size: 13px;
+}
+
+html[data-game-skin] dialog.game-details details {
+  border: 2px solid var(--px-hull-mid);
+  background: var(--px-paper-alt);
+  padding: 6px 10px;
+}
+
+html[data-game-skin] dialog.game-details details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--px-ink);
+  padding: 2px 0;
+}
+
+/* 呈报月结窗 .rep-dlg */
+html[data-game-skin] .rep-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-game-skin] .rep-sec {
+  padding: 10px 12px;
+  background: var(--px-paper-alt);
+  border: 2px solid var(--px-hull-mid);
+}
+
+html[data-game-skin] .rep-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 2px solid var(--px-ink);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+html[data-game-skin] .rep-tabs :is(button, a, [role="tab"]) {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--px-paper-deep);
+  color: var(--px-ink-soft);
+  border: 2px solid var(--px-hull-mid);
+  cursor: pointer;
+}
+
+html[data-game-skin] .rep-tabs :is(button, a, [role="tab"])[aria-selected="true"],
+html[data-game-skin] .rep-tabs :is(button, a, [role="tab"]).is-active,
+html[data-game-skin] .rep-tabs :is(button, a, [role="tab"]).active {
+  background: var(--px-hull);
+  color: var(--px-phosphor);
+  border-color: var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-phosphor-dim);
+}
+
+/* 机构/档案网格 .sec-dialog */
+html[data-game-skin] .sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+/* 表格与输入控件：高扫描对比与凹槽清晰 */
+html[data-game-skin] dialog table,
+html[data-game-skin] .cr-shell table,
+html[data-game-skin] #view-decree table,
+html[data-game-skin] #decreeDock table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #f5f0e6;
+  border: 2px solid var(--px-ink);
+  font-size: 13px;
+}
+
+html[data-game-skin] dialog thead th,
+html[data-game-skin] .cr-shell thead th,
+html[data-game-skin] #view-decree thead th,
+html[data-game-skin] #decreeDock thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--px-hull);
+  color: var(--px-paper);
+  font-weight: 700;
+  border-bottom: 2px solid var(--px-ink);
+  border-right: 1px solid var(--px-hull-mid);
+}
+
+html[data-game-skin] dialog tbody td,
+html[data-game-skin] .cr-shell tbody td,
+html[data-game-skin] #view-decree tbody td,
+html[data-game-skin] #decreeDock tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #9ba79b;
+  border-right: 1px solid #b5c0b5;
+  color: var(--px-ink);
+}
+
+html[data-game-skin] dialog tbody tr:nth-child(even),
+html[data-game-skin] .cr-shell tbody tr:nth-child(even) {
+  background: var(--px-paper-alt);
+}
+
+html[data-game-skin] dialog tbody tr:hover,
+html[data-game-skin] .cr-shell tbody tr:hover {
+  background: #dfddd3;
+}
+
+html[data-game-skin] dialog :is(input[type="text"], input[type="number"], input[type="search"], select, textarea),
+html[data-game-skin] .cr-shell :is(input[type="text"], input[type="number"], input[type="search"], select, textarea),
+html[data-game-skin] .dd :is(input, select, textarea),
+html[data-game-skin] #view-decree :is(input, select, textarea) {
+  background: #f8f4ec;
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: var(--px-recess);
+  font-family: var(--font-px-sans);
+  font-size: 13px;
+  padding: 6px 8px;
+  min-height: 34px;
+}
+
+/* 文书签署表单 .dd 与 #decree-screen-slot / #view-decree */
+html[data-game-skin] .dd,
+html[data-game-skin] #decree-screen-slot,
+html[data-game-skin] #view-decree {
+  color: var(--px-ink);
+  font-family: var(--font-px-sans);
+}
+
+html[data-game-skin] .dd-l {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--px-ink-soft);
+  letter-spacing: 0.03em;
+}
+
+html[data-game-skin] .dd-ta,
+html[data-game-skin] .dd textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+html[data-game-skin] .dd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--px-paper-alt);
+  color: var(--px-ink);
+  border: 2px solid var(--px-hull-mid);
+}
+
+html[data-game-skin] .dd-n,
+html[data-game-skin] .dd-raw {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--px-crt-bg);
+  color: var(--px-phosphor);
+  border: 1px solid var(--px-hull-light);
+  font-size: 12px;
+}
+
+html[data-game-skin] .dd-msg {
+  margin-top: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid var(--px-ink);
+}
+
+html[data-game-skin] .dd-msg.o {
+  background: #cfe8d6;
+  color: #133b20;
+  border-color: #266b3c;
+}
+
+html[data-game-skin] .dd-msg.e {
+  background: #f2d2ce;
+  color: #5c1610;
+  border-color: var(--px-crimson);
+}
+
+html[data-game-skin] .dd-msg.w {
+  background: #f5e3be;
+  color: #5c3b09;
+  border-color: var(--px-amber-deep);
+}
+/* Map the older document and report components to the same device materials. */
+html[data-game-skin] :is(dialog.game-details,dialog.rep-dlg,dialog.sec-dialog,#view-decree,.cr-shell){
+  --civic-paper:var(--px-paper);--civic-paper-field:#f6f1e8;--civic-paper-raised:var(--px-paper-alt);--civic-paper-sunken:var(--px-paper-deep);
+  --civic-ink:var(--px-ink);--civic-ink-muted:var(--px-ink-muted);--civic-line:#869189;--civic-line-soft:#98a59b;
+  --civic-seal:var(--px-crimson-deep);--civic-seal-hover:#873c2e;--civic-teal:#365952;
+  --detail-bg:var(--px-paper);--detail-ink:var(--px-ink);--detail-muted:var(--px-ink-muted);--detail-line:#869189;--detail-accent:var(--px-crimson-deep);--detail-field:#f6f1e8;
+  --_bg:var(--px-paper);--_fg:var(--px-ink);--_ink:var(--px-ink);--_line:#869189;--_muted:var(--px-ink-muted);--_field:#f6f1e8;--_accent:var(--px-crimson-deep)
+}
+html[data-game-skin] :is(dialog.game-details,.rep-dlg,.sec-dialog) :is(.gd-head,.rep-hd,.sec-head){background:var(--px-hull-dark);color:var(--px-paper);border-bottom:3px solid var(--px-ink);border-image:none;box-shadow:inset 0 2px var(--px-hull-light)}
+html[data-game-skin] :is(dialog.game-details,.rep-dlg,.sec-dialog) :is(.gd-head h2,.rep-title,.sec-head h2){color:var(--px-paper)}
+html[data-game-skin] :is(dialog.game-details,.rep-dlg,.sec-dialog) :is(.gd-head,.rep-hd,.sec-head)::before{pointer-events:none}
+html[data-game-skin] dialog.sec-dialog .sec-grid,html[data-game-skin] dialog.sec-dialog .sec-meta{margin:10px 12px}
+html[data-game-skin] .cr-shell{--bg:var(--px-hull-dark);--panel:var(--px-hull);--panel-2:var(--px-ink);--ink:var(--px-paper);--muted:#b2c1b9;--line:var(--px-hull-light);--accent:var(--px-amber);--out:var(--px-phosphor);--in:var(--px-amber)}
+html[data-game-skin] dialog.rep-dlg .fr-root{background:var(--px-paper);color:var(--px-ink);border-radius:0}
+html[data-game-skin] dialog:is(.game-details,.rep-dlg,.sec-dialog) {border-color:var(--px-hull-dark)}
+html[data-game-skin] :is(.gd-head,.rep-hd,.sec-head,.cr-top,.decree-crt-bar) {background:var(--px-hull-dark);color:var(--px-paper)}
+html[data-game-skin] #view-decree {background:var(--px-paper);color:var(--px-ink)}
+html[data-game-skin] #view-decree .decree-crt-bar {background:var(--px-hull-dark);margin:0;min-height:0;padding:2px 7px}
+html[data-game-skin] #view-decree #decree-back {min-height:24px;padding:2px 7px;font:inherit}
+html[data-game-skin] #decree-screen-slot .dd {background:var(--px-paper);color:var(--px-ink)}
+html[data-game-skin] #decree-screen-slot :is(.dd-h,.dd-t,.dd-l,.dd-n,.dd-tg,.dd-id) {color:var(--px-ink-soft);text-shadow:none}
+html[data-game-skin] #decree-screen-slot .dd-n {background:var(--px-paper-alt)}
+html[data-game-skin] #decree-screen-slot :is(.dd-in,.dd-ta,textarea) {background:#f8f4ec;color:var(--px-ink);border-color:var(--px-hull)}
+html[data-game-skin] #decree-screen-slot .dd-chip:has(input:checked) {background:var(--px-hull-dark);color:var(--px-paper)}
+html[data-game-skin] #decree-screen-slot .dd-msg.o {color:#244e40}
+html[data-game-skin] #decree-screen-slot .dd-msg.w {color:#65451b}
+html[data-game-skin] #decree-screen-slot .dd-msg.e {color:#702f28}
+@media(max-width:767px) {html[data-game-skin] #mobile-monitor #decree-back {min-height:44px}}
+/* The report module and its dynamically loaded document skin use scoped headings. */
+html[data-game-skin] dialog.rep-dlg[open] .rep-hd,
+html[data-game-skin] dialog.game-details[open] header.gd-head {
+  background:var(--px-hull-dark);
+  color:var(--px-paper);
+  border-bottom:2px solid var(--px-ink);
+  box-shadow:inset 0 2px var(--px-hull-mid);
+}
+html[data-game-skin] dialog.rep-dlg[open] .rep-hd h2,
+html[data-game-skin] dialog.game-details[open] header.gd-head h2 {
+  margin-right:auto;
+  background:none;
+  color:var(--px-paper);
+  border:0;
+  text-shadow:none;
+}
+html[data-game-skin] dialog.rep-dlg[open] .rep-sec h3,
+html[data-game-skin] dialog.game-details[open] .gd-content .gd-groups > section > h3 {
+  background-image:none;
+  border-bottom:1px solid var(--px-hull-light);
+  padding-bottom:4px;
+}
+html[data-game-skin] dialog:is(.rep-dlg,.game-details,.sec-dialog)[open] {
+  clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px));
+}
+html[data-game-skin] dialog.rep-dlg #rep-month,
+html[data-game-skin] dialog.rep-dlg .rep-hd .rep-btn {
+  background:var(--px-paper-alt);
+  border:2px solid var(--px-ink);
+  color:var(--px-ink);
+  box-shadow:inset 1px 1px var(--px-bezel-hi),inset -1px -1px var(--px-hull-mid),1px 1px var(--px-ink);
+}
+html[data-game-skin] dialog.rep-dlg #rep-month {background:var(--px-paper);font:inherit}
+html[data-game-skin] dialog.rep-dlg #rep-audit {background:var(--px-amber);color:var(--px-ink);border-color:var(--px-ink)}
+html[data-game-skin] dialog.rep-dlg #rep-audit:disabled {background:var(--px-hull-mid);color:var(--px-ink);opacity:.8;box-shadow:inset 1px 1px var(--px-hull-dark)!important}
+html[data-game-skin] dialog.rep-dlg .rep-hd .rep-btn:hover:not(:disabled) {background:var(--px-paper);color:var(--px-ink)}
+html[data-game-skin] dialog.rep-dlg .rep-hd .rep-btn:active:not(:disabled) {box-shadow:inset 1px 1px var(--px-hull-dark);transform:translate(1px,1px)}

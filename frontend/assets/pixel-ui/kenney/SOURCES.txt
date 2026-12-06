@@ -1,0 +1,11 @@
+Kenney Pixel UI Pack, by Kenney Vleugels with help by Lynn Evers. CC0.
+Source website: https://kenney.nl/assets/pixel-ui-pack
+Original paths within the 9-Slice directory:
+room-frame.png ← Ancient/grey.png
+room-frame-pressed.png ← Ancient/grey_pressed.png
+room-btn.png ← space.png
+room-btn-pressed.png ← space_inlay.png
+atlas-frame.png ← Ancient/tan.png
+atlas-inlay.png ← Ancient/white_inlay.png
+atlas-ledger.png ← list.png
+atlas-btn-pressed.png ← Ancient/brown_pressed.png

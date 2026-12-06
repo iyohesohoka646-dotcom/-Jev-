@@ -1,0 +1,372 @@
+/* ========================================
+   事件频道 - 政务动态界面
+   复用项目的 district-focus 设计规范
+   ======================================== */
+
+/* === 整体布局 - 保持与其他频道一致 === */
+#events-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.45rem 0.55rem;
+  box-sizing: border-box;
+  color: var(--px-paper-alt, #e7f6ee);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* 隐藏原始的district-bulletin头部 */
+#events-page :is(.district-bulletin__head, .district-event-picker) {
+  display: none !important;
+}
+
+/* === 顶部导航栏 === */
+.events-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.events-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--px-amber, #f2b866);
+  letter-spacing: 0.03em;
+}
+
+.events-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* === 模式切换标签 - 参考 events-mode-btn 样式 === */
+.events-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.events-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0.18rem 0.5rem;
+  border: 1px solid rgba(158, 240, 200, 0.35);
+  background: rgba(10, 24, 19, 0.72);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.events-mode-btn:hover {
+  border-color: rgba(158, 240, 200, 0.5);
+  background: rgba(10, 24, 19, 0.85);
+}
+
+.events-mode-btn.is-active {
+  border-color: var(--px-amber, #f2b866);
+  background: rgba(242, 184, 102, 0.22);
+  font-weight: 600;
+}
+
+/* === 切换/返回按钮 - 使用 focus-monitor 按钮样式 === */
+.events-toggle-btn,
+.events-back-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.18rem 0.5rem;
+  background: rgba(120, 220, 175, 0.16);
+  border: 1px solid rgba(168, 248, 210, 0.65);
+  color: #e6fff2;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.events-toggle-btn:hover,
+.events-back-link:hover,
+.events-toggle-btn:focus-visible,
+.events-back-link:focus-visible {
+  background: rgba(158, 240, 200, 0.32);
+  outline: 1px solid #e6fff2;
+}
+
+/* === 通知横条 === */
+.events-notice {
+  margin: 0;
+  padding: 0.3rem 0.45rem;
+  background: rgba(239, 107, 87, 0.15);
+  color: var(--crt-alert, #ef6b57);
+  border: 1px dashed rgba(239, 107, 87, 0.4);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+/* === 事件焦点面板 === */
+.events-focus-panel {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.events-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+  margin-top: 0.3rem;
+}
+
+/* === 操作按钮 - 复用 district-call 样式并增大字号 === */
+.events-locate-btn,
+.events-respond-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.events-locate-btn:hover,
+.events-locate-btn:focus-visible {
+  background: rgba(120, 220, 175, 0.16);
+  border-color: rgba(168, 248, 210, 0.85);
+}
+
+/* 响应按钮使用琥珀色强调 */
+.events-respond-btn {
+  background: var(--px-amber, #f2b866);
+  color: var(--px-ink, #23201c);
+  border-color: var(--px-amber, #f2b866);
+  font-weight: 600;
+}
+
+.events-respond-btn:hover,
+.events-respond-btn:focus-visible {
+  background: rgba(242, 184, 102, 0.9);
+  border-color: #d4a44f;
+}
+
+/* === 机构呈报区 - 复用 district-calls 样式 === */
+#events-page :is(.district-calls, .district-choices) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+  margin-top: 0.25rem;
+}
+
+.events-ministry-host {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.events-ministry-section {
+  flex: 0 0 auto;
+  min-width: 0;
+  border-top: 1px dashed rgba(158, 240, 200, 0.32);
+  padding-top: 0.35rem;
+}
+
+/* === 事件目录列表 === */
+.events-directory-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 204, 158, 0.4) transparent;
+}
+
+.events-directory-wrap::-webkit-scrollbar {
+  width: 6px;
+}
+
+.events-directory-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.events-directory-wrap::-webkit-scrollbar-thumb {
+  background: rgba(126, 204, 158, 0.4);
+  border-radius: 3px;
+}
+
+.events-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.events-empty {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px dashed rgba(158, 240, 200, 0.35);
+  opacity: 0.9;
+  text-align: center;
+  min-width: 0;
+}
+
+/* === 事件列表项 - 简洁卡片样式 === */
+.events-item {
+  position: relative;
+  margin: 0;
+}
+
+.events-item__pick {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  background: rgba(10, 24, 19, 0.65);
+  border: 1px solid rgba(126, 204, 158, 0.3);
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  min-height: 32px;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+}
+
+.events-item__pick:hover {
+  background: rgba(10, 24, 19, 0.85);
+  border-color: rgba(126, 204, 158, 0.45);
+}
+
+.events-item.is-selected .events-item__pick {
+  background: rgba(145, 224, 178, 0.2);
+  border-color: var(--px-amber, #f2b866);
+  box-shadow: inset 0 0 0 1px rgba(242, 184, 102, 0.3);
+  font-weight: 600;
+  color: var(--crt-phosphor, #c8f7dc);
+}
+
+/* 路线代码徽章 */
+.events-item__route {
+  flex-shrink: 0;
+  padding: 0.08rem 0.3rem;
+  border-radius: 2px;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+
+.events-item__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* === 移动端响应式调整 === */
+@media (max-width: 460px) {
+  #events-page {
+    padding: 0.35rem 0.4rem;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  #events-page :is(.events-back-link, .events-toggle-btn, .events-locate-btn, .events-respond-btn, .events-item__pick) {
+    min-height: 36px;
+    font-size: 0.82rem;
+  }
+
+  .events-head {
+    gap: 0.35rem;
+  }
+
+  .events-title {
+    font-size: 0.9rem;
+  }
+
+  .events-mode-btn {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.45rem;
+  }
+}
+
+/* === 大屏缩放模式 === */
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page {
+  padding: 0.3rem 0.4rem;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .events-title {
+  font-size: 0.8rem;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-mode-btn, .events-back-link, .events-toggle-btn) {
+  min-height: 24px;
+  font-size: 0.7rem;
+  padding: 0.12rem 0.4rem;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page :is(.events-locate-btn, .events-respond-btn) {
+  min-height: 26px;
+  font-size: 0.75rem;
+}
+
+.duty-room.is-zoomed:not(.is-mobile-near) #events-page .events-item__pick {
+  min-height: 26px;
+  font-size: 0.72rem;
+  padding: 0.3rem 0.4rem;
+}
+
+/* === 移动端监视器 === */
+#mobile-monitor #events-page {
+  padding: 0.4rem 0.45rem;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+#mobile-monitor #events-page .events-title {
+  font-size: 0.95rem;
+}
+
+#mobile-monitor #events-page :is(.events-back-link, .events-toggle-btn, .events-locate-btn, .events-respond-btn, .events-item__pick) {
+  min-height: 36px;
+  font-size: 0.85rem;
+}

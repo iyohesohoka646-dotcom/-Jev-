@@ -1,0 +1,9 @@
+.ib-scr { overflow-wrap: anywhere; }
+.ib-kicker { color: #afc9b9; font-size: .8rem; letter-spacing: .04em; }
+.ib-event h3 { color: #f7f5e4; margin: 5px 0; font: 700 1.17rem/1.45 "Songti SC","SimSun",serif; }
+.ib-event p,.ib-receipt p,.ib-msg { margin: .25rem 0 0; }
+.ib-event p { line-height: 1.65; }
+.ib-receipt p { color: #d7e3d8; font-size: .92rem; }
+.ib-scr [data-report-state] > * + * { padding-top: .7rem; margin-top: .7rem; border-top: 1px solid #42564b; }
+.ib-msg[data-source-error] { color: #ffdab2; }
+.ib-receipt summary { cursor: pointer; }

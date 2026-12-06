@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机构通讯录 · 国家模拟器</title>
+  <link rel="stylesheet" href="/institutions/switchboard.css">
+  <link rel="stylesheet" href="/institutions/briefing.css">
+  <link rel="stylesheet" href="/institutions/pixel.css">
+  <script defer src="/institutions/icons.js"></script>
+  <script defer src="/institutions/activity.js"></script>
+  <script defer src="/institutions/briefing.js"></script>
+  <script defer src="/institutions/orders.js"></script>
+  <script defer src="/institutions/switchboard.js"></script>
+  <script defer src="/game-ui.js"></script>
+  <script defer src="/institutions/app.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <a id="back-link" href="/studio/index.html">‹ 返回政务厅</a>
+    <h1>机构通讯录</h1>
+    <span id="clock" aria-label="游戏日期"></span>
+  </header>
+  <main class="workspace" data-pane="roster">
+    <section class="directory-pane" aria-label="机构名录">
+      <label class="directory-search" for="search">查找机构 <input id="search" type="search" placeholder="输入机构或系统名称" autocomplete="off"></label>
+      <div id="directory-status" role="status">正在连接本局通讯录…</div>
+      <div id="roster"></div>
+    </section>
+    <section id="inspector" class="dossier-pane" aria-label="机构联络屏" tabindex="-1"></section>
+  </main>
+</body>
+</html>

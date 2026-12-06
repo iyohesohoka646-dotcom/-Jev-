@@ -1,0 +1,2326 @@
+/* ==========================================================================
+   国家模拟器第二版 (C岗) · 共享二级界面样式表
+   范围限定：仅作用于 dialog.game-details 与 dialog.rep-dlg
+   动态主题变量：--detail-bg, --detail-ink, --detail-muted, --detail-line,
+               --detail-accent (前景), --detail-field, --detail-font (可选)
+   ========================================================================== */
+
+dialog.game-details,
+dialog.game-details *,
+dialog.game-details *::before,
+dialog.game-details *::after,
+dialog.rep-dlg,
+dialog.rep-dlg *,
+dialog.rep-dlg *::before,
+dialog.rep-dlg *::after {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   1. 共享对话框外壳、遮罩、滚动边界与无障碍焦点/触控规范
+   -------------------------------------------------------------------------- */
+dialog.game-details,
+dialog.rep-dlg {
+  --_bg: var(--detail-bg, #141a1d);
+  --_ink: var(--detail-ink, #edf2ee);
+  --_muted: var(--detail-muted, color-mix(in srgb, var(--_ink) 66%, var(--_bg)));
+  --_line: var(--detail-line, color-mix(in srgb, var(--_ink) 22%, var(--_bg)));
+  --_accent: var(--detail-accent, #e07a3f);
+  --_field: var(--detail-field, color-mix(in srgb, var(--_bg) 78%, var(--_ink) 8%));
+  --_font: var(--detail-font, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --_mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+  --_surface-raised: color-mix(in srgb, var(--_bg) 90%, var(--_ink) 10%);
+  --_surface-sunken: color-mix(in srgb, var(--_field) 86%, var(--_bg) 14%);
+  --_accent-soft: color-mix(in srgb, var(--_accent) 14%, transparent);
+  --_accent-border: color-mix(in srgb, var(--_accent) 52%, var(--_line));
+  --_ok: color-mix(in srgb, var(--_accent) 55%, #2e8b57);
+  --_warn: color-mix(in srgb, var(--_accent) 65%, #d49b27);
+  --_err: color-mix(in srgb, var(--_accent) 70%, #c93b2b);
+
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  max-width: calc(100dvw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--_bg);
+  color: var(--_ink);
+  font-family: var(--_font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--_line);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--_accent) 16%, transparent),
+    0 18px 46px color-mix(in srgb, #000000 52%, transparent);
+  outline: none;
+}
+
+dialog.game-details:not([open]),
+dialog.rep-dlg:not([open]) {
+  display: none;
+}
+
+dialog.game-details::backdrop,
+dialog.rep-dlg::backdrop {
+  background: color-mix(in srgb, #070a0c 58%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+/* 情景化双主题兼容层：控制论控制台/电子屏（深底高对比） vs 维多利亚3社会主义案卷（浅底/高明度案卷） */
+dialog.game-details::before,
+dialog.rep-dlg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--_line) 36%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--_line) 24%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+dialog.game-details > *,
+dialog.rep-dlg > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 统一键盘焦点环 */
+dialog.game-details :is(button, [href], input, select, textarea, summary, [tabindex]):focus-visible,
+dialog.rep-dlg :is(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* 滚动条精细化与防穿透 */
+dialog.game-details .gd-scroll,
+dialog.rep-dlg .rep-body,
+dialog.game-details #decreeDock .dd-li {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--_accent) 45%, var(--_line)) transparent;
+}
+
+dialog.game-details .gd-scroll::-webkit-scrollbar,
+dialog.rep-dlg .rep-body::-webkit-scrollbar,
+dialog.game-details #decreeDock .dd-li::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+dialog.game-details .gd-scroll::-webkit-scrollbar-track,
+dialog.rep-dlg .rep-body::-webkit-scrollbar-track,
+dialog.game-details #decreeDock .dd-li::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--_field) 70%, transparent);
+}
+
+dialog.game-details .gd-scroll::-webkit-scrollbar-thumb,
+dialog.rep-dlg .rep-body::-webkit-scrollbar-thumb,
+dialog.game-details #decreeDock .dd-li::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--_ink) 26%, var(--_accent) 18%);
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+/* --------------------------------------------------------------------------
+   2. 主体/政令/档案二级面板 dialog.game-details 结构与语义组件
+   -------------------------------------------------------------------------- */
+dialog.game-details {
+  width: min(920px, calc(100vw - 24px));
+  height: min(840px, calc(100dvh - 24px));
+}
+
+/* 顶部栏 header.gd-head */
+dialog.game-details header.gd-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  min-height: 48px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--_accent) 11%, var(--_surface-raised)),
+    var(--_surface-raised) 55%,
+    color-mix(in srgb, var(--_ink) 5%, var(--_surface-raised))
+  );
+  border-bottom: 1px solid var(--_line);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--_accent) 24%, transparent);
+}
+
+dialog.game-details header.gd-head h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--_accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+dialog.game-details header.gd-head .gd-back,
+dialog.game-details header.gd-head .gd-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 10px;
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+dialog.game-details header.gd-head .gd-back:hover,
+dialog.game-details header.gd-head .gd-close:hover {
+  background: var(--_accent-soft);
+  border-color: var(--_accent-border);
+  color: var(--_accent);
+}
+
+dialog.game-details header.gd-head .gd-back:active,
+dialog.game-details header.gd-head .gd-close:active {
+  transform: translateY(1px);
+}
+
+/* 主滚动区 div.gd-scroll */
+dialog.game-details div.gd-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+dialog.game-details .gd-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 通用按钮与分隔线 */
+dialog.game-details .gd-content button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  max-width: 100%;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+dialog.game-details .gd-content button:hover:not(:disabled) {
+  border-color: var(--_accent-border);
+  background: var(--_accent-soft);
+  color: var(--_accent);
+}
+
+dialog.game-details .gd-content button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+dialog.game-details .gd-content hr,
+dialog.game-details hr {
+  border: 0;
+  height: 1px;
+  margin: 4px 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--_line) 12%,
+    color-mix(in srgb, var(--_accent) 32%, var(--_line)) 50%,
+    var(--_line) 88%,
+    transparent
+  );
+}
+
+/* KPI 网格 .gd-kpis (dl > div > dt + dd) */
+dialog.game-details .gd-content .gd-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+dialog.game-details .gd-content .gd-kpis > div {
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  border-left: 3px solid color-mix(in srgb, var(--_accent) 68%, var(--_line));
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+dialog.game-details .gd-content .gd-kpis dt {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--_muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+dialog.game-details .gd-content .gd-kpis dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--_ink);
+  overflow-wrap: anywhere;
+}
+
+/* 列表 .gd-list (ul li) */
+dialog.game-details .gd-content .gd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+}
+
+dialog.game-details .gd-content .gd-list > li {
+  position: relative;
+  padding: 7px 12px 7px 22px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--_ink);
+  overflow-wrap: anywhere;
+}
+
+dialog.game-details .gd-content .gd-list > li::before {
+  content: "▸";
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  color: var(--_accent);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+dialog.game-details .gd-content .gd-list > li + li {
+  border-top: 1px solid color-mix(in srgb, var(--_line) 72%, transparent);
+}
+
+/* 分组区块 .gd-groups (多 section，各有 h3 和 .gd-buttons) */
+dialog.game-details .gd-content .gd-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+dialog.game-details .gd-content .gd-groups > section {
+  padding: 9px 11px;
+  background: var(--_surface-raised);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+dialog.game-details .gd-content .gd-groups > section > h3 {
+  margin: 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--_line) 75%, transparent);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--_accent);
+}
+
+/* 并列机关/按钮组 .gd-buttons */
+dialog.game-details .gd-content .gd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: stretch;
+}
+
+dialog.game-details .gd-content .gd-buttons > button {
+  flex: 1 1 auto;
+  min-width: 112px;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+}
+
+/* 关系流一行 .gd-relation（经办→送达） */
+dialog.game-details .gd-content .gd-relation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 11px;
+  background: var(--_field);
+  border: 1px dashed var(--_accent-border);
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--_ink);
+  overflow-wrap: anywhere;
+}
+
+/* 可展开折页 details / summary */
+dialog.game-details .gd-content details {
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+dialog.game-details .gd-content summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  min-height: 34px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--_accent);
+  background: color-mix(in srgb, var(--_surface-raised) 70%, var(--_field));
+  user-select: none;
+}
+
+dialog.game-details .gd-content summary::-webkit-details-marker {
+  display: none;
+}
+
+dialog.game-details .gd-content summary::after {
+  content: "+";
+  font-family: var(--_mono);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--_muted);
+  flex-shrink: 0;
+}
+
+dialog.game-details .gd-content details[open] > summary {
+  border-bottom: 1px solid var(--_line);
+}
+
+dialog.game-details .gd-content details[open] > summary::after {
+  content: "−";
+  color: var(--_accent);
+}
+
+dialog.game-details .gd-content details > :not(summary) {
+  padding: 8px 11px;
+  margin: 0;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* 批注/说明 .gd-note */
+dialog.game-details .gd-content .gd-note {
+  margin: 0;
+  padding: 8px 11px;
+  background: var(--_accent-soft);
+  border: 1px solid var(--_accent-border);
+  border-left: 3px solid var(--_accent);
+  border-radius: 3px;
+  font-size: 12.5px;
+  color: var(--_ink);
+  overflow-wrap: anywhere;
+}
+
+/* 分页器 .gd-pages */
+dialog.game-details .gd-content .gd-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+dialog.game-details .gd-content .gd-pages button {
+  min-width: 32px;
+  padding: 4px 9px;
+  font-family: var(--_mono);
+  font-size: 12px;
+}
+
+dialog.game-details .gd-content .gd-pages button[aria-current="page"],
+dialog.game-details .gd-content .gd-pages button.active,
+dialog.game-details .gd-content .gd-pages button.is-active {
+  background: var(--_accent);
+  border-color: var(--_accent);
+  color: var(--_bg);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   3. 政令拟办与政令记录 #decreeDock（高特异度覆盖默认 .dd_* 样式）
+   -------------------------------------------------------------------------- */
+dialog.game-details .gd-scroll #decreeDock .dd,
+dialog.game-details #decreeDock .dd {
+  position: relative;
+  width: 100%;
+  padding: 10px 14px 14px;
+  background: var(--_surface-raised);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-top: 2px solid var(--_accent);
+  border-radius: 3px;
+  font-family: var(--_font);
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--_ink) 8%, transparent);
+}
+
+dialog.game-details .gd-scroll #decreeDock .dd *,
+dialog.game-details #decreeDock .dd * {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+dialog.game-details #decreeDock .dd-h {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--_line);
+}
+
+dialog.game-details #decreeDock .dd-c .dd-h {
+  padding: 4px 0 6px;
+}
+
+dialog.game-details #decreeDock .dd-t {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--_accent);
+}
+
+dialog.game-details #decreeDock .dd-c .dd-t {
+  font-size: 13.5px;
+}
+
+dialog.game-details #decreeDock .dd-n {
+  font-family: var(--_mono);
+  font-size: 11.5px;
+  color: var(--_muted);
+}
+
+dialog.game-details #decreeDock .dd-h .dd-n {
+  margin-left: auto;
+  color: var(--_accent);
+  font-weight: 600;
+}
+
+dialog.game-details #decreeDock .dd-l {
+  margin: 11px 0 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--_accent);
+}
+
+dialog.game-details #decreeDock .dd-ta,
+dialog.game-details #decreeDock .dd-in {
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font-family: var(--_font);
+  font-size: 13px;
+  line-height: 1.45;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+dialog.game-details #decreeDock .dd-ta {
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+dialog.game-details #decreeDock .dd-in {
+  width: 124px;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-family: var(--_mono);
+}
+
+dialog.game-details #decreeDock .dd-ta:focus,
+dialog.game-details #decreeDock .dd-in:focus {
+  border-color: var(--_accent);
+  background: var(--_surface-sunken);
+  outline: none;
+}
+
+dialog.game-details #decreeDock .dd-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+dialog.game-details #decreeDock .dd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  padding: 5px 15px;
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font-family: var(--_font);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+dialog.game-details #decreeDock .dd-btn:hover:not(:disabled) {
+  border-color: var(--_accent-border);
+  background: var(--_accent-soft);
+  color: var(--_accent);
+}
+
+dialog.game-details #decreeDock .dd-btn.p {
+  background: var(--_accent);
+  border-color: var(--_accent);
+  color: var(--_bg);
+}
+
+dialog.game-details #decreeDock .dd-btn.p:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--_accent) 86%, var(--_ink) 14%);
+  border-color: color-mix(in srgb, var(--_accent) 86%, var(--_ink) 14%);
+  color: var(--_bg);
+}
+
+dialog.game-details #decreeDock .dd button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+dialog.game-details #decreeDock .dd-tg {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 9px;
+  background: transparent;
+  color: var(--_accent);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font-family: var(--_font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+dialog.game-details #decreeDock .dd-tg:hover:not(:disabled) {
+  background: var(--_accent-soft);
+  border-color: var(--_accent-border);
+}
+
+dialog.game-details #decreeDock .dd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin: 0 6px 6px 0;
+  padding: 3px 10px;
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+dialog.game-details #decreeDock .dd-chip:has(input:checked) {
+  background: var(--_accent-soft);
+  border-color: var(--_accent);
+  color: var(--_accent);
+  font-weight: 600;
+}
+
+dialog.game-details #decreeDock .dd-cr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+
+dialog.game-details #decreeDock .dd-cr .dd-chip {
+  width: auto;
+  min-width: 148px;
+  margin: 0;
+}
+
+dialog.game-details #decreeDock .dd-raw {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  background: var(--_field);
+  border: 1px solid color-mix(in srgb, var(--_line) 70%, transparent);
+  border-left: 3px solid var(--_accent);
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: var(--_ink);
+  overflow-wrap: anywhere;
+}
+
+dialog.game-details #decreeDock .dd-msg {
+  margin: 8px 0 0;
+  padding: 5px 9px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--_ink);
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  overflow-wrap: anywhere;
+}
+
+dialog.game-details #decreeDock .dd-msg.e {
+  color: var(--_err);
+  border-color: color-mix(in srgb, var(--_err) 45%, transparent);
+  background: color-mix(in srgb, var(--_err) 10%, var(--_field));
+}
+
+dialog.game-details #decreeDock .dd-msg.o {
+  color: var(--_ok);
+  border-color: color-mix(in srgb, var(--_ok) 45%, transparent);
+  background: color-mix(in srgb, var(--_ok) 10%, var(--_field));
+}
+
+dialog.game-details #decreeDock .dd-msg.w {
+  color: var(--_warn);
+  border-color: color-mix(in srgb, var(--_warn) 45%, transparent);
+  background: color-mix(in srgb, var(--_warn) 10%, var(--_field));
+}
+
+dialog.game-details #decreeDock .dd-b {
+  padding-top: 4px;
+  padding-bottom: 6px;
+}
+
+dialog.game-details #decreeDock .dd-li {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 4px 0 0;
+  max-height: 230px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+}
+
+dialog.game-details #decreeDock .dd-it {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: baseline;
+  padding: 7px 10px;
+  min-width: 0;
+}
+
+dialog.game-details #decreeDock .dd-it + .dd-it {
+  border-top: 1px solid color-mix(in srgb, var(--_line) 75%, transparent);
+}
+
+dialog.game-details #decreeDock .dd-id {
+  font-family: var(--_mono);
+  font-size: 11.5px;
+  color: var(--_muted);
+  white-space: nowrap;
+}
+
+dialog.game-details #decreeDock .dd-tx {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--_ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+dialog.game-details #decreeDock .dd-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--_ink) 10%, var(--_surface-raised));
+  color: var(--_muted);
+  border: 1px solid var(--_line);
+}
+
+dialog.game-details #decreeDock .dd-s-active {
+  background: color-mix(in srgb, var(--_ok) 16%, transparent);
+  border-color: color-mix(in srgb, var(--_ok) 45%, transparent);
+  color: var(--_ok);
+}
+
+dialog.game-details #decreeDock .dd-s-queued {
+  background: color-mix(in srgb, var(--_warn) 16%, transparent);
+  border-color: color-mix(in srgb, var(--_warn) 45%, transparent);
+  color: var(--_warn);
+}
+
+dialog.game-details #decreeDock .dd-s-draft,
+dialog.game-details #decreeDock .dd-s-repealed,
+dialog.game-details #decreeDock .dd-s-expired {
+  background: color-mix(in srgb, var(--_err) 14%, transparent);
+  border-color: color-mix(in srgb, var(--_err) 40%, transparent);
+  color: var(--_err);
+}
+
+/* --------------------------------------------------------------------------
+   4. 月报与账目档案 dialog.rep-dlg（高特异度覆盖默认 .rep_* 样式）
+   -------------------------------------------------------------------------- */
+dialog.rep-dlg {
+  width: min(860px, calc(100vw - 24px));
+  height: min(820px, calc(100dvh - 24px));
+}
+
+dialog.rep-dlg .rep-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 14px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--_accent) 12%, var(--_surface-raised)),
+    var(--_surface-raised) 60%,
+    color-mix(in srgb, var(--_ink) 5%, var(--_surface-raised))
+  );
+  border-bottom: 1px solid var(--_line);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--_accent) 24%, transparent);
+}
+
+dialog.rep-dlg .rep-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--_accent);
+}
+
+dialog.rep-dlg .rep-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+dialog.rep-dlg .rep-controls select,
+dialog.rep-dlg .rep-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 11px;
+  background: var(--_field);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  font-family: var(--_font);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  max-width: 100%;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+dialog.rep-dlg .rep-controls select {
+  font-family: var(--_mono), var(--_font);
+}
+
+dialog.rep-dlg .rep-controls select:hover,
+dialog.rep-dlg .rep-btn:hover:not(:disabled) {
+  border-color: var(--_accent-border);
+  background: var(--_accent-soft);
+  color: var(--_accent);
+}
+
+dialog.rep-dlg .rep-btn.primary {
+  background: var(--_accent);
+  border-color: var(--_accent);
+  color: var(--_bg);
+  font-weight: 700;
+}
+
+dialog.rep-dlg .rep-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--_accent) 86%, var(--_ink) 14%);
+  border-color: color-mix(in srgb, var(--_accent) 86%, var(--_ink) 14%);
+  color: var(--_bg);
+}
+
+dialog.rep-dlg .rep-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 12px 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  align-content: start;
+}
+
+dialog.rep-dlg .rep-status {
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--_ink);
+  background: var(--_field);
+  border: 1px solid var(--_line);
+  border-left: 3px solid var(--_accent);
+  overflow-wrap: anywhere;
+}
+
+dialog.rep-dlg .rep-status.err {
+  color: var(--_err);
+  font-weight: 700;
+  border-color: color-mix(in srgb, var(--_err) 45%, transparent);
+  border-left-color: var(--_err);
+  background: color-mix(in srgb, var(--_err) 11%, var(--_field));
+}
+
+dialog.rep-dlg .rep-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  min-width: 0;
+}
+
+dialog.rep-dlg .rep-sec {
+  min-width: 0;
+  padding: 9px 11px;
+  background: var(--_surface-raised);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+dialog.rep-dlg .rep-sec h3 {
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--_line) 75%, transparent);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--_accent);
+}
+
+/* --------------------------------------------------------------------------
+   5. 月报 SVG 图表双主题动态着色（面向控制论控制台与维多利亚3社会主义双版）
+   -------------------------------------------------------------------------- */
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec, .gd-content) svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  color: var(--_ink);
+  background: transparent;
+  overflow: visible;
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec, .gd-content) svg text,
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec, .gd-content) svg tspan {
+  fill: var(--_ink) !important;
+  font-family: var(--_font);
+  font-variant-numeric: tabular-nums;
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  .axis line,
+  .axis path,
+  .grid line,
+  [class*="axis"] line,
+  [class*="axis"] path,
+  [class*="grid"] line,
+  line.grid,
+  line.axis
+) {
+  stroke: var(--_line) !important;
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  path.series-primary,
+  path.line-primary,
+  rect.bar-primary,
+  circle.pt-primary,
+  .primary path,
+  .primary rect,
+  .primary circle
+) {
+  stroke: var(--_accent) !important;
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  rect.bar,
+  rect[class*="bar"],
+  circle.dot,
+  circle[class*="dot"],
+  polygon[class*="bar"]
+) {
+  fill: var(--_accent);
+  stroke: color-mix(in srgb, var(--_accent) 75%, var(--_ink));
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  path.line,
+  path[class*="line"],
+  polyline[class*="line"]
+) {
+  stroke: var(--_accent);
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  path.area,
+  path[class*="area"],
+  polygon[class*="area"]
+) {
+  fill: color-mix(in srgb, var(--_accent) 22%, transparent);
+  stroke: var(--_accent);
+}
+
+/* 多序列区分（兼容次级指标/对比线/对照柱） */
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  [data-series="1"],
+  .series-2,
+  .secondary,
+  [class*="secondary"]
+) {
+  stroke: color-mix(in srgb, var(--_ink) 78%, var(--_accent) 22%);
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg rect[data-series="1"],
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg .series-2 rect {
+  fill: color-mix(in srgb, var(--_ink) 68%, var(--_accent) 32%);
+}
+
+/* --------------------------------------------------------------------------
+   6. 紧凑模式与移动端 / 近距触控响应式适配
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  dialog.game-details {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 12px);
+    max-width: calc(100dvw - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+
+  dialog.rep-dlg {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 12px);
+    max-width: calc(100dvw - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+
+  dialog.rep-dlg .rep-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dialog.game-details .gd-content .gd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  dialog.game-details,
+  dialog.rep-dlg {
+    font-size: 13px;
+    border-radius: 3px;
+  }
+
+  dialog.game-details header.gd-head {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  dialog.game-details header.gd-head h2 {
+    font-size: 14px;
+  }
+
+  dialog.game-details div.gd-scroll {
+    padding: 10px 10px 14px;
+    gap: 10px;
+  }
+
+  dialog.game-details .gd-content .gd-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dialog.game-details #decreeDock .dd {
+    padding: 8px 10px 12px;
+  }
+
+  dialog.game-details #decreeDock .dd-it {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  dialog.game-details #decreeDock .dd-it .dd-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  dialog.rep-dlg .rep-hd {
+    padding: 8px 10px;
+  }
+
+  dialog.rep-dlg .rep-body {
+    padding: 10px;
+    gap: 9px;
+  }
+}
+
+/* 触控设备 / 粗指针近距触控目标保障 */
+@media (pointer: coarse) {
+  dialog.game-details header.gd-head .gd-back,
+  dialog.game-details header.gd-head .gd-close,
+  dialog.game-details .gd-content button,
+  dialog.game-details .gd-content summary,
+  dialog.game-details #decreeDock .dd-btn,
+  dialog.game-details #decreeDock .dd-tg,
+  dialog.game-details #decreeDock .dd-chip,
+  dialog.rep-dlg .rep-controls select,
+  dialog.rep-dlg .rep-btn {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.game-details *,
+  dialog.rep-dlg * {
+    transition-duration: 0.01ms !important;
+  }
+}
+dialog.game-details [hidden], dialog.rep-dlg [hidden] { display:none !important; }
+.gd-feedback:not(:empty) {position:fixed;inset:auto 1em 1em;margin:auto;width:fit-content;max-width:85vw;padding:.5em 1em;color:var(--detail-ink);background:var(--detail-bg);border:1px solid var(--detail-line);z-index:100;}
+/* Keep the title and the close target in their own tracks on top-level views. */
+dialog.game-details .gd-head h2 {grid-column:2;}
+dialog.game-details .gd-head .gd-close {grid-column:3;}
+dialog.game-details .gd-head:has(.gd-back[hidden]) {grid-template-columns:minmax(0,1fr) auto;}
+dialog.game-details .gd-head:has(.gd-back[hidden]) h2 {grid-column:1;}
+dialog.game-details .gd-head:has(.gd-back[hidden]) .gd-close {grid-column:2;}
+dialog.rep-dlg .rep-body {grid-auto-rows:max-content;}
+dialog.rep-dlg .rep-sec .tb {width:100%;border-collapse:collapse;table-layout:auto;font-size:0.95em;}
+dialog.rep-dlg .rep-sec .tb th,dialog.rep-dlg .rep-sec .tb td {padding:0.4em 0.45em;text-align:start;line-height:1.4;border-bottom:1px solid var(--_line);}
+dialog.rep-dlg .rep-sec .tb th {font-weight:650;color:var(--_muted);}
+dialog.rep-dlg .rep-sec summary {cursor:pointer;}
+
+/* ==========================================================================
+   国家模拟器二级 UI · 精细像素层 (detail-pixels.css)
+   作用范围：dialog.game-details / dialog.rep-dlg 与 .gd-feedback
+   ========================================================================== */
+
+html[data-game-skin="room"] :is(dialog.game-details,dialog.rep-dlg,.gd-feedback) {
+  --detail-bg: #0b141a;
+  --detail-ink: #eafbf5;
+  --detail-muted: #8ec2b4;
+  --detail-line: #285363;
+  --detail-accent: #38e8b0;
+  --detail-field: #102029;
+  --_px-secondary: #ff9e3d;
+  --_px-frame: url("/assets/pixel-ui/room-frame.svg");
+  --_px-tile: url("/assets/pixel-ui/room-grid.svg");
+  --_px-tile-size: 24px;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details,dialog.rep-dlg,.gd-feedback) {
+  --detail-bg: #efe5d2;
+  --detail-ink: #191c22;
+  --detail-muted: #555a66;
+  --detail-line: #9e8b6d;
+  --detail-accent: #b8292f;
+  --detail-field: #f7f1e5;
+  --_px-secondary: #234257;
+  --_px-frame: url("/assets/pixel-ui/atlas-frame.svg");
+  --_px-tile: url("/assets/pixel-ui/atlas-weave.svg");
+  --_px-tile-size: 24px;
+}
+
+dialog.game-details,
+dialog.rep-dlg {
+  --_bg: var(--detail-bg, #0b141a);
+  --_ink: var(--detail-ink, #eafbf5);
+  --_muted: var(--detail-muted, #8ec2b4);
+  --_line: var(--detail-line, #285363);
+  --_accent: var(--detail-accent, #38e8b0);
+  --_field: var(--detail-field, #102029);
+  --_sec: var(--_px-secondary, #ff9e3d);
+  --_frame-url: var(--_px-frame, url("/assets/pixel-ui/room-frame.svg"));
+  --_tile-url: var(--_px-tile, url("/assets/pixel-ui/room-grid.svg"));
+  --_tile-sz: var(--_px-tile-size, 24px);
+  --_px-font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
+  border-radius: 0;
+  border: 12px solid transparent;
+  border-image-source: var(--_frame-url);
+  border-image-slice: 12;
+  border-image-width: 12px;
+  border-image-repeat: round;
+  background-color: var(--_bg);
+  background-image: var(--_tile-url);
+  background-size: var(--_tile-sz) var(--_tile-sz);
+  box-shadow:
+    0 0 0 4px var(--_bg),
+    0 0 0 6px var(--_line),
+    0 18px 42px color-mix(in srgb, #000000 58%, transparent);
+  font-family: var(--_px-font);
+}
+
+dialog.game-details::before,
+dialog.rep-dlg::before {
+  opacity: 0.28;
+  background-image: var(--_tile-url);
+  background-size: var(--_tile-sz) var(--_tile-sz);
+}
+
+/* 像素焦点环：高对比度阶梯框，不栅格化汉字 */
+dialog.game-details :is(button, [href], input, select, textarea, summary, [tabindex]):focus-visible,
+dialog.rep-dlg :is(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--_sec);
+  outline-offset: 2px;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--_bg), 0 0 0 5px var(--_accent);
+}
+
+/* 顶部栏：标题、返回、关闭快速分辨 */
+dialog.game-details header.gd-head,
+dialog.rep-dlg .rep-hd {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  border-bottom: 4px solid var(--_accent);
+  background: var(--_surface-raised);
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--_ink) 12%, transparent),
+    0 4px 0 color-mix(in srgb, var(--_bg) 75%, #000000 25%);
+}
+
+dialog.game-details header.gd-head h2,
+dialog.rep-dlg .rep-title {
+  border-radius: 0;
+  padding: 2px 8px;
+  border-left: 4px solid var(--_accent);
+  background: color-mix(in srgb, var(--_accent) 12%, transparent);
+  letter-spacing: 0.05em;
+}
+
+/* 返回/关闭/通用按钮像素拼边与主从层级 */
+dialog.game-details header.gd-head .gd-back,
+dialog.game-details header.gd-head .gd-close,
+dialog.game-details .gd-content button,
+dialog.rep-dlg .rep-controls select,
+dialog.rep-dlg .rep-btn,
+dialog.game-details #decreeDock .dd-btn,
+dialog.game-details #decreeDock .dd-tg {
+  border-radius: 0;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: color-mix(in srgb, var(--_ink) 28%, var(--_line));
+  border-left-color: color-mix(in srgb, var(--_ink) 24%, var(--_line));
+  border-right-color: color-mix(in srgb, var(--_bg) 55%, var(--_line));
+  border-bottom-color: color-mix(in srgb, var(--_bg) 65%, var(--_line));
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--_bg) 70%, #000000 30%);
+}
+
+dialog.game-details header.gd-head .gd-back {
+  border-left: 4px solid var(--_sec);
+}
+
+dialog.game-details header.gd-head .gd-back::before {
+  content: "◀";
+  font-size: 11px;
+  color: var(--_sec);
+  line-height: 1;
+}
+
+dialog.game-details header.gd-head .gd-close {
+  border-color: color-mix(in srgb, var(--_err) 65%, var(--_line));
+  color: var(--_ink);
+}
+
+dialog.game-details header.gd-head .gd-close::before {
+  content: "■";
+  font-size: 10px;
+  color: var(--_err);
+  line-height: 1;
+}
+
+dialog.game-details header.gd-head .gd-close:hover,
+dialog.game-details header.gd-head .gd-close:focus-visible {
+  background: color-mix(in srgb, var(--_err) 20%, var(--_field));
+  border-color: var(--_err);
+  color: var(--_ink);
+}
+
+dialog.game-details :is(.gd-back, .gd-close, .gd-content button, .dd-btn, .dd-tg, .rep-btn):active:not(:disabled),
+dialog.game-details #decreeDock .dd-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+dialog.game-details #decreeDock .dd-btn.p,
+dialog.rep-dlg .rep-btn.primary {
+  background: var(--_accent);
+  color: var(--_bg);
+  border-top-color: color-mix(in srgb, var(--_ink) 45%, var(--_accent));
+  border-left-color: color-mix(in srgb, var(--_ink) 35%, var(--_accent));
+  border-right-color: color-mix(in srgb, var(--_bg) 45%, var(--_accent));
+  border-bottom-color: color-mix(in srgb, var(--_bg) 55%, var(--_accent));
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--_bg) 80%, #000000 20%);
+}
+
+/* KPI 卡片、列表、栏目边界与像素角标 */
+dialog.game-details .gd-content .gd-kpis > div {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  border-left: 6px solid var(--_accent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--_sec) 14%, transparent) 0 8px, transparent 8px),
+    var(--_field);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--_bg) 68%, #000000 32%);
+}
+
+dialog.game-details .gd-content .gd-kpis dd {
+  font-family: var(--_mono);
+  letter-spacing: 0.02em;
+}
+
+dialog.game-details .gd-content .gd-list,
+dialog.game-details .gd-content .gd-groups > section,
+dialog.game-details .gd-content .gd-relation,
+dialog.game-details .gd-content details,
+dialog.game-details .gd-content .gd-note,
+dialog.rep-dlg .rep-sec,
+dialog.rep-dlg .rep-status {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--_bg) 62%, #000000 38%);
+}
+
+dialog.game-details .gd-content .gd-groups > section > h3,
+dialog.rep-dlg .rep-sec h3 {
+  position: relative;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--_line);
+  background-image: url("/assets/pixel-ui/pixel-divider.svg");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 48px 6px;
+}
+
+dialog.game-details .gd-content .gd-list > li::before {
+  content: "▪";
+  color: var(--_sec);
+  font-size: 12px;
+}
+
+dialog.game-details .gd-content .gd-relation {
+  border-style: solid;
+  border-left: 6px solid var(--_sec);
+  background: color-mix(in srgb, var(--_sec) 8%, var(--_field));
+}
+
+dialog.game-details .gd-content .gd-relation::before {
+  content: "[流向]";
+  font-family: var(--_mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  background: var(--_sec);
+  color: var(--_bg);
+}
+
+/* 折叠区块与选中/激活态 */
+dialog.game-details .gd-content summary,
+dialog.rep-dlg .rep-sec summary {
+  border-radius: 0;
+  border-left: 4px solid var(--_sec);
+}
+
+dialog.game-details .gd-content details[open] > summary,
+dialog.rep-dlg .rep-sec details[open] > summary {
+  border-left-color: var(--_accent);
+  background: color-mix(in srgb, var(--_accent) 14%, var(--_surface-raised));
+}
+
+dialog.game-details .gd-content .gd-pages button {
+  border-radius: 0;
+}
+
+dialog.game-details .gd-content .gd-pages button[aria-current="page"],
+dialog.game-details .gd-content .gd-pages button.active,
+dialog.game-details .gd-content .gd-pages button.is-active {
+  background: var(--_sec);
+  border-color: var(--_sec);
+  color: var(--_bg);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--_bg) 75%, #000000 25%);
+}
+
+/* 政令拟办与账目条目 (#decreeDock) */
+dialog.game-details #decreeDock .dd {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  border-top: 6px solid var(--_accent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--_bg) 72%, #000000 28%);
+}
+
+dialog.game-details #decreeDock .dd-ta,
+dialog.game-details #decreeDock .dd-in {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+dialog.game-details #decreeDock .dd-chip {
+  border-radius: 0;
+  border-width: 2px;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--_bg) 60%, #000000 40%);
+}
+
+dialog.game-details #decreeDock .dd-chip:has(input:checked) {
+  background: var(--_accent);
+  border-color: var(--_accent);
+  color: var(--_bg);
+  box-shadow: 2px 2px 0 var(--_sec);
+}
+
+dialog.game-details #decreeDock .dd-li {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+dialog.game-details #decreeDock .dd-it {
+  border-left: 4px solid transparent;
+}
+
+dialog.game-details #decreeDock .dd-it:hover {
+  border-left-color: var(--_sec);
+  background: color-mix(in srgb, var(--_accent) 8%, var(--_field));
+}
+
+dialog.game-details #decreeDock .dd-pill {
+  border-radius: 0;
+  border-width: 2px;
+  font-family: var(--_mono);
+}
+
+dialog.game-details #decreeDock .dd-pill::before {
+  content: "#";
+  margin-right: 3px;
+  opacity: 0.75;
+}
+
+/* 月报与账目档案表格与图表 (dialog.rep-dlg) */
+dialog.rep-dlg .rep-sec .tb {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+dialog.rep-dlg .rep-sec .tb th {
+  background: color-mix(in srgb, var(--_line) 24%, var(--_field));
+  color: var(--_ink);
+  border-top: 2px solid var(--_line);
+  border-bottom: 3px solid var(--_accent);
+}
+
+dialog.rep-dlg .rep-sec .tb td {
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed var(--_line);
+}
+
+dialog.rep-dlg .rep-sec .tb tbody tr:hover td {
+  background: color-mix(in srgb, var(--_accent) 10%, var(--_field));
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(
+  [data-series="1"],
+  .series-2,
+  .secondary,
+  [class*="secondary"]
+) {
+  stroke: var(--_sec) !important;
+}
+
+dialog.rep-dlg :is(#rep-treasury, #rep-months, #rep-regions, #rep-evidence, .rep-sec) svg :is(rect[data-series="1"], .series-2 rect) {
+  fill: var(--_sec);
+}
+
+/* 机构关系图 (.gd-network) 像素节点与连线 */
+dialog.game-details .gd-content .gd-network {
+  border: 2px solid var(--_line);
+  padding: 10px;
+  background: var(--_surface-raised);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--_bg) 65%, #000000 35%);
+}
+
+dialog.game-details .gd-content .gd-pill,
+dialog.game-details .gd-content .gd-count-tag,
+dialog.game-details .gd-content .gd-arrow-tag {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  font-family: var(--_mono);
+}
+
+dialog.game-details .gd-content .gd-edge-card {
+  border-radius: 0;
+  border: 2px solid var(--_line);
+  border-left: 5px solid var(--_sec);
+  background: var(--_field);
+}
+
+dialog.game-details .gd-content .gd-edge-badge-bg {
+  fill: var(--_bg);
+  stroke: var(--_sec);
+  stroke-width: 2;
+}
+
+dialog.game-details .gd-content .gd-edge-badge-text {
+  fill: var(--_ink);
+  font-family: var(--_mono);
+  font-weight: 700;
+}
+
+/* 皮肤专属微调：房间版控制室/深空商铺 vs 疆域版维多利亚三社会主义案卷 */
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) .gd-content .gd-note,
+html[data-game-skin="room"] dialog.rep-dlg .rep-status {
+  border-left: 6px solid var(--_sec);
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) .gd-content .gd-note,
+html[data-game-skin="atlas"] dialog.rep-dlg .rep-status {
+  border-left: 6px solid var(--_accent);
+  background: color-mix(in srgb, var(--_accent) 7%, var(--_field));
+}
+
+/* 反馈浮层 */
+.gd-feedback:not(:empty) {
+  border-radius: 0;
+  border: 2px solid var(--detail-accent, #38e8b0);
+  border-left: 6px solid var(--detail-accent, #38e8b0);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* 小屏与触控可用性强化 */
+@media (max-width: 520px) {
+  dialog.game-details,
+  dialog.rep-dlg {
+    width: calc(100dvw - 8px);
+    height: calc(100dvh - 8px);
+    max-width: calc(100dvw - 8px);
+    max-height: calc(100dvh - 8px);
+    border-width: 8px;
+    border-image-width: 8px;
+  }
+
+  dialog.game-details header.gd-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  dialog.game-details header.gd-head h2 {
+    grid-column: 2;
+    font-size: 14px;
+    padding: 2px 6px;
+  }
+
+  dialog.game-details header.gd-head:has(.gd-back[hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  dialog.game-details header.gd-head:has(.gd-back[hidden]) h2 {
+    grid-column: 1;
+  }
+
+  dialog.game-details header.gd-head:has(.gd-back[hidden]) .gd-close {
+    grid-column: 2;
+  }
+
+  dialog.rep-dlg .rep-sec {
+    overflow-x: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  dialog.game-details header.gd-head .gd-back,
+  dialog.game-details header.gd-head .gd-close,
+  dialog.game-details .gd-content button,
+  dialog.game-details .gd-content summary,
+  dialog.game-details #decreeDock .dd-btn,
+  dialog.game-details #decreeDock .dd-tg,
+  dialog.game-details #decreeDock .dd-chip,
+  dialog.rep-dlg .rep-controls select,
+  dialog.rep-dlg .rep-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Material frames, module edging and glyphs shared by both scenes. */
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) {
+  --detail-bg: #11181d;
+  --detail-ink: #eaf2ee;
+  --detail-muted: #9eb3ad;
+  --detail-line: #3a515e;
+  --detail-accent: #6ec4ae;
+  --detail-field: #162027;
+  --_surface-raised: #1c2932;
+  border: 10px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/room-frame.png");
+  border-image-slice: 10;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  background-color: var(--detail-bg);
+  background-image: none;
+  color: var(--detail-ink);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) {
+  --detail-bg: #ebe0c8;
+  --detail-ink: #23201c;
+  --detail-muted: #595044;
+  --detail-line: #957f5f;
+  --detail-accent: #962826;
+  --detail-field: #f4ecda;
+  --_surface-raised: #e2d3b3;
+  border: 10px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-frame.png");
+  border-image-slice: 10;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  background-color: var(--detail-bg);
+  background-image: none;
+  color: var(--detail-ink);
+  box-shadow: 0 12px 28px rgba(35, 32, 28, 0.24);
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(h1, h2, h3, h4, p, span, div, label, button, summary, th, td, li, dd, dt),
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(h1, h2, h3, h4, p, span, div, label, button, summary, th, td, li, dd, dt) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg)::before,
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg)::before {
+  opacity: 0.08;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details header.gd-head, dialog.rep-dlg .rep-hd) {
+  border: 8px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/room-frame.png");
+  border-image-slice: 10;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--_surface-raised);
+  background-image: none;
+  color: var(--detail-ink);
+  box-shadow: none;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details header.gd-head, dialog.rep-dlg .rep-hd) {
+  border: 8px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-frame.png");
+  border-image-slice: 10;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--_surface-raised);
+  background-image: none;
+  color: var(--detail-ink);
+  box-shadow: none;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(h2, h3, .rep-sec h3, .gd-groups > section > h3) {
+  color: var(--detail-ink);
+  background-image: none;
+  border-bottom: 2px solid var(--detail-accent);
+  padding-bottom: 6px;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(h2, h3, .rep-sec h3, .gd-groups > section > h3) {
+  color: var(--detail-ink);
+  background-image: none;
+  border-bottom: 2px solid var(--detail-accent);
+  padding-bottom: 6px;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn) {
+  border: 6px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/room-btn.png");
+  border-image-slice: 8;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background-color: #21323d;
+  background-image: none;
+  color: #f0f7f4;
+  font-weight: 600;
+  box-shadow: none;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):hover:not(:disabled) {
+  background-color: #29404e;
+  color: #ffffff;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):active:not(:disabled) {
+  border-image-source: url("/assets/pixel-ui/kenney/room-btn-pressed.png");
+  background-color: #18252e;
+  transform: translateY(1px);
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn) {
+  border: 6px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-frame.png");
+  border-image-slice: 10;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background-color: #f6eedc;
+  background-image: none;
+  color: #23201c;
+  font-weight: 600;
+  box-shadow: none;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):hover:not(:disabled) {
+  background-color: #fff8e8;
+  color: #962826;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):active:not(:disabled) {
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-btn-pressed.png");
+  background-color: #dfd0b0;
+  transform: translateY(1px);
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-list, .gd-groups > section, .gd-relation, details, .gd-note, .rep-sec, .rep-status) {
+  box-shadow: none;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-list, .gd-groups > section, .gd-relation, details, .gd-note, .rep-sec, .rep-status) {
+  box-shadow: none;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec) {
+  position: relative;
+  border: 8px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/room-frame-pressed.png");
+  border-image-slice: 10;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--detail-field);
+  background-image: none;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-list, .gd-groups > section, .rep-sec) {
+  position: relative;
+  border: 8px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-ledger.png");
+  border-image-slice: 10;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--detail-field);
+  background-image: none;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec)::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  background-image: url("/assets/pixel-ui/room-frame.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-list, .gd-groups > section, .rep-sec)::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  background-image: url("/assets/pixel-ui/atlas-frame.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis,
+html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis > div {
+  border-radius: 0;
+  border: 1px solid var(--detail-line);
+  border-left: 3px solid var(--detail-accent);
+  background: var(--detail-field);
+  background-image: none;
+  box-shadow: none;
+  padding: 6px 8px;
+  min-width: 0;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis > div {
+  border-radius: 0;
+  border: 1px solid var(--detail-line);
+  border-left: 3px solid var(--detail-accent);
+  background: var(--detail-field);
+  background-image: none;
+  box-shadow: none;
+  padding: 6px 8px;
+  min-width: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+
+html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis dd,
+html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--detail-ink);
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.rep-hd h2, .rep-sec h3)::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background-color: var(--detail-accent);
+  -webkit-mask-image: url("/assets/pixel-ui/adventure/icon-dossier.png");
+  mask-image: url("/assets/pixel-ui/adventure/icon-dossier.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.rep-hd h2, .rep-sec h3)::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background-color: var(--detail-accent);
+  -webkit-mask-image: url("/assets/pixel-ui/adventure/icon-dossier.png");
+  mask-image: url("/assets/pixel-ui/adventure/icon-dossier.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-close, .dd-tg, summary)::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 6px;
+  vertical-align: -2px;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-close, .dd-tg, summary)::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 6px;
+  vertical-align: -2px;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) .gd-close::after,
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) .gd-close::after {
+  -webkit-mask-image: url("/assets/pixel-ui/adventure/icon-dismiss.png");
+  mask-image: url("/assets/pixel-ui/adventure/icon-dismiss.png");
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) :is(.dd-tg, summary)::after,
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) :is(.dd-tg, summary)::after {
+  -webkit-mask-image: url("/assets/pixel-ui/adventure/icon-toggle.png");
+  mask-image: url("/assets/pixel-ui/adventure/icon-toggle.png");
+}
+
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg) .rep-status::before,
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) .rep-status::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background-color: var(--detail-accent);
+  -webkit-mask-image: url("/assets/pixel-ui/adventure/icon-ledger-mark.png");
+  mask-image: url("/assets/pixel-ui/adventure/icon-ledger-mark.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+html[data-game-skin="room"] .gd-feedback:not(:empty) {
+  border: 6px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/room-btn.png");
+  border-image-slice: 8;
+  border-image-width: 6px;
+  background-color: var(--detail-field);
+  color: var(--detail-ink);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+html[data-game-skin="atlas"] .gd-feedback:not(:empty) {
+  border: 6px solid transparent;
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-inlay.png");
+  border-image-slice: 8;
+  border-image-width: 6px;
+  background-color: var(--detail-field);
+  color: var(--detail-ink);
+  box-shadow: 0 6px 16px rgba(35, 32, 28, 0.22);
+}
+
+@media (max-width: 520px) {
+  html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg),
+  html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg) {
+    border-width: 8px;
+    border-image-width: 8px;
+  }
+
+  html[data-game-skin="room"] dialog.game-details header.gd-head h2,
+  html[data-game-skin="atlas"] dialog.game-details header.gd-head h2 {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis,
+  html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis > div,
+  html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis > div {
+    padding: 5px 6px;
+  }
+
+  html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis dt,
+  html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis dt {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  html[data-game-skin="room"] dialog.game-details .gd-content .gd-kpis dd,
+  html[data-game-skin="atlas"] dialog.game-details .gd-content .gd-kpis dd {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+}
+/* The open branch keeps a horizontal pixel stroke so its state remains legible. */
+html[data-game-skin] :is(dialog.game-details,dialog.rep-dlg) details[open] > summary::after {clip-path:inset(42% 0 38%);}
+
+/* Reading sizes and action hierarchy, shared across both scenes. */
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 14.5px;
+  font-weight: 400;
+}
+
+html[data-game-skin] :is(dialog.game-details header.gd-head h2, dialog.rep-dlg .rep-title) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+html[data-game-skin] :is(dialog.game-details .gd-content :is(h3, summary), dialog.rep-dlg .rep-sec :is(h3, summary), dialog.game-details #decreeDock :is(.dd-t, .dd-l)) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(p, li, dt, td, th, label, span, div) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-kpis dd, .dd-id, .dd-pill, .gd-pages button, input[type="number"], select) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html[data-game-skin] :is(dialog.game-details #decreeDock .dd-btn.p, dialog.rep-dlg .rep-btn.primary) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(.dd-raw,.dd-tx,.dd-ta,.dd-chip,.dd-in) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(.dd-n,.dd-id,.dd-msg) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) {
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--_line);
+  border-image: none;
+  image-rendering: auto;
+  clip-path: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--_bg) 70%, #000000 30%), 0 14px 32px color-mix(in srgb, #000000 42%, transparent);
+}
+
+html[data-game-skin] :is(dialog.game-details header.gd-head, dialog.rep-dlg .rep-hd) {
+  border-width: 0 0 1px 0;
+  border-style: solid;
+  border-color: var(--_line);
+  border-image: none;
+  box-shadow: none;
+  clip-path: none;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec, .gd-list, .gd-note, .rep-status, #decreeDock .dd) {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--_line);
+  border-image: none;
+  box-shadow: none;
+  clip-path: none;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec, .gd-list)::after {
+  content: none;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.rep-hd h2, .rep-sec h3)::before,
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) .rep-status::before,
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-close, .dd-tg, summary)::after {
+  content: none;
+}
+
+html[data-game-skin] dialog.game-details .gd-content summary::after,
+html[data-game-skin] dialog.rep-dlg .rep-sec summary::after {
+  content: "+";
+  display: inline;
+  width: auto;
+  height: auto;
+  margin-left: 6px;
+  background: none;
+  mask: none;
+  -webkit-mask: none;
+  clip-path: none;
+}
+
+html[data-game-skin] dialog.game-details .gd-content details[open] > summary::after,
+html[data-game-skin] dialog.rep-dlg .rep-sec details[open] > summary::after {
+  content: "−";
+  clip-path: none;
+}
+
+html[data-game-skin] dialog.game-details .gd-content .gd-kpis > div {
+  border-width: 1px;
+  border-left-width: 3px;
+  box-shadow: none;
+  clip-path: none;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn) {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--_line);
+  border-image: none;
+  box-shadow: none;
+  clip-path: none;
+  background-color: var(--_field);
+  color: var(--_ink);
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-tg {
+  background-color: transparent;
+  border-color: color-mix(in srgb, var(--_line) 85%, transparent);
+  color: var(--_muted);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):hover:not(:disabled) {
+  border-color: var(--_accent-border);
+  background-color: var(--_accent-soft);
+  color: var(--_ink);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-btn.p,
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--_accent);
+  border-image: none;
+  background-color: var(--_accent);
+  color: var(--_bg);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--_bg) 65%, #000000 35%), 0 6px 14px color-mix(in srgb, var(--_accent) 28%, transparent);
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-btn.p:hover:not(:disabled),
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--_accent) 88%, var(--_ink) 12%);
+  border-color: color-mix(in srgb, var(--_accent) 88%, var(--_ink) 12%);
+  color: var(--_bg);
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-btn.p:active:not(:disabled),
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-chip {
+  border-width: 1px;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--_line) 75%, transparent);
+  background-color: transparent;
+  color: var(--_ink);
+  box-shadow: none;
+  clip-path: none;
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-chip:has(input:checked) {
+  border-color: var(--_accent);
+  background-color: var(--_accent-soft);
+  color: var(--_accent);
+  box-shadow: none;
+}
+
+html[data-game-skin] dialog.game-details #decreeDock :is(.dd-raw, .dd-li, .dd-it) {
+  background-color: transparent;
+  box-shadow: none;
+  clip-path: none;
+}
+
+html[data-game-skin] dialog.game-details #decreeDock .dd-raw {
+  border-width: 0 0 0 3px;
+  border-style: solid;
+  border-left-color: var(--_accent);
+  background-color: color-mix(in srgb, var(--_field) 65%, transparent);
+}
+
+@media (max-width: 520px) {
+  html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) {
+    border-width: 1px;
+    border-image: none;
+  }
+
+
+}
+/* Docket projections use native checkboxes, a single material window edge and flat records. */
+html[data-game-skin] :is(dialog.game-details,dialog.rep-dlg) {
+  border:4px solid transparent;
+  border-image-slice:10;
+  border-image-width:4px;
+  border-image-repeat:stretch;
+}
+html[data-game-skin="room"] :is(dialog.game-details,dialog.rep-dlg) {border-image-source:url("/assets/pixel-ui/kenney/room-frame.png");}
+html[data-game-skin="atlas"] :is(dialog.game-details,dialog.rep-dlg) {border-image-source:url("/assets/pixel-ui/kenney/atlas-frame.png");}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(.dd,.dd-li,.dd-it,.dd-msg) {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-image:none;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-it {border-top:1px solid var(--_line);}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-msg {padding-inline:0;line-height:1.45;}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip {
+  border:1px solid transparent;
+  background:transparent;
+  box-shadow:none;
+  line-height:1.45;
+  vertical-align:middle;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip:has(input:checked) {
+  background:var(--_accent-soft);
+  border-color:transparent;
+  color:var(--_ink);
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip:hover,
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-tg:hover {background:var(--_field);border-color:var(--_line);}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-tg {
+  border:1px solid transparent;
+  border-bottom-color:var(--_line);
+  border-image:none;
+  box-shadow:none;
+  clip-path:none;
+  background:transparent;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(button,input,select):focus-visible {
+  outline:2px solid var(--_accent);
+  outline-offset:2px;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-btn.p {
+  border:1px solid var(--_accent);
+  background:var(--_accent);
+  color:var(--_bg);
+  box-shadow:0 2px 0 var(--_line);
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-btn.p:active:not(:disabled) {
+  box-shadow:none;
+  transform:translateY(1px);
+}
+/* Fixed label and editor tracks align all constraints against the same baseline. */
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) {
+  display:grid;
+  grid-template-columns:minmax(0,178px) minmax(0,124px) minmax(0,1fr);
+  gap:8px;
+  align-items:center;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) > :is(.dd-chip,.dd-in) {
+  width:100%;
+  min-width:0;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip input[type="checkbox"] {
+  accent-color:var(--_accent);
+  block-size:1em;
+  inline-size:1em;
+  margin:0;
+  flex:none;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip:has(input:focus-visible) {
+  outline:2px solid var(--_accent);
+  outline-offset:1px;
+}
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip input[type="checkbox"]:focus-visible {
+  outline:none;
+  box-shadow:none;
+}
+@media(max-width:480px) {
+  html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) {
+    grid-template-columns:minmax(0,1fr) minmax(62px,5.4em) 4.2em;
+    column-gap:5px;
+  }
+  html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr > .dd-chip {padding-inline:3px;}
+}
+@media(max-width:350px) {
+  html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) {
+    grid-template-columns:minmax(0,1fr) minmax(64px,6em);
+    row-gap:2px;
+  }
+  html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) > .dd-n {grid-column:2;}
+  html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-cr:has(> .dd-chip) > .dd-n:empty {display:none;}
+}

@@ -1,0 +1,839 @@
+:root {
+  --detail-bg: #18211d;
+  --detail-ink: #f3ead4;
+  --detail-muted: #b9af98;
+  --detail-line: #536255;
+  --detail-accent: #f3a28f;
+  --detail-field: #222d27;
+  --detail-font: "Microsoft YaHei UI", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+
+  --px-ink-light: #f5ede0;
+  --px-ink-dark: #1d1812;
+  --px-ink-muted: #594f42;
+  --px-surface-dark: #1a231f;
+  --px-surface-paper: #eadec0;
+  --px-crimson: #b53427;
+  --px-crimson-bright: #cf4334;
+  --px-leaf: #3f6e49;
+  --px-ochre: #b97d24;
+  --px-slate: #435a61;
+  --px-mono: "Microsoft YaHei UI", "Noto Sans SC", "SFMono-Regular", "Consolas", monospace;
+
+  --atlas-hud-bg: rgba(20, 28, 24, 0.9);
+  --atlas-hud-sub: rgba(28, 38, 33, 0.78);
+  --atlas-border: #7b8f7a;
+  --atlas-border-soft: rgba(155, 173, 152, 0.36);
+  --atlas-paper: #efe4c8;
+  --atlas-paper-edge: #c7b68e;
+  --atlas-ink: #1b1611;
+  --atlas-ink-sub: #52483b;
+  --atlas-accent: #b53427;
+  --atlas-accent-hi: #cf4334;
+  --atlas-focus: #f2c95c;
+}
+
+html.atlas-root,
+body.atlas-body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background-color: #2f454d;
+  color: var(--detail-ink);
+  font-family: var(--detail-font);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+.atlas-app,
+.atlas-app *,
+.atlas-app *::before,
+.atlas-app *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+.atlas-app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100%;
+  overflow: hidden;
+  background: #2f454d;
+}
+
+/* 地图底层 */
+.atlas-map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: #2f454d;
+}
+
+.atlas-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #2f454d;
+  font-family: var(--detail-font);
+}
+
+.atlas-map .leaflet-image-layer {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 地图分区标牌（保留脚本 transform 定位） */
+.atlas-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atlas-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 30px;
+  padding: 4px 10px;
+  color: var(--atlas-ink);
+  background-color: var(--atlas-paper);
+  border: 2px solid #3f3629;
+  box-shadow: inset 1px 1px 0 #fbf4e4, inset -1px -1px 0 var(--atlas-paper-edge), 0 2px 4px rgba(13, 19, 16, 0.45);
+  font-family: var(--detail-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.atlas-marker-tag {
+  display: none;
+}
+
+.atlas-marker-name {
+  font-weight: 600;
+}
+
+.atlas-marker-meta {
+  font-family: var(--px-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--atlas-ink-sub);
+}
+
+.atlas-marker:hover:not(:disabled) {
+  background-color: #f8f0dc;
+  border-color: #241e16;
+}
+
+.atlas-marker:active:not(:disabled),
+.atlas-marker.is-pressed:not(:disabled) {
+  background-color: #dfd0ad;
+  box-shadow: inset 1px 2px 0 #b39f74;
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) + 1px), 0) translate(-50%, -100%);
+}
+
+.atlas-marker.is-selected,
+.atlas-marker[aria-pressed="true"] {
+  background-color: var(--atlas-accent);
+  border-color: #f6e7c8;
+  color: #fff9ec;
+  box-shadow: inset 1px 1px 0 rgba(255, 245, 220, 0.35), 0 2px 5px rgba(13, 19, 16, 0.55);
+}
+
+.atlas-marker.is-selected .atlas-marker-meta,
+.atlas-marker[aria-pressed="true"] .atlas-marker-meta {
+  color: #f8e2c4;
+}
+
+/* 像素边框工具类（收敛为统一光源的清晰轮廓） */
+.px-frame-paper {
+  color: var(--atlas-ink);
+  background-color: var(--atlas-paper);
+  border: 2px solid #493f32;
+  box-shadow: inset 1px 1px 0 #fbf4e4, inset -1px -1px 0 var(--atlas-paper-edge);
+}
+
+.px-frame-metal {
+  color: var(--px-ink-light);
+  background-color: #212b26;
+  border: 2px solid var(--atlas-border);
+  box-shadow: inset 1px 1px 0 rgba(245, 237, 224, 0.14), inset -1px -1px 0 #121815;
+}
+
+.px-frame-stamp {
+  color: #fff9ec;
+  background-color: var(--atlas-accent);
+  border: 2px solid #7d1f16;
+  box-shadow: inset 1px 1px 0 rgba(255, 236, 200, 0.28), inset -1px -1px 0 #6b1810;
+}
+
+/* HUD 层级与统帅仪表条 */
+.atlas-hud {
+  position: absolute;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.atlas-hud > * {
+  pointer-events: auto;
+}
+
+.atlas-top-bar {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 5px 10px;
+  background: var(--atlas-hud-bg);
+  border: 2px solid var(--atlas-border);
+  box-shadow: 0 2px 6px rgba(10, 15, 13, 0.45);
+}
+
+.atlas-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  border-right: 1px solid var(--atlas-border-soft);
+}
+
+.atlas-star {
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.atlas-game-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  color: #f7f0df;
+}
+
+/* 时钟与档速 */
+.atlas-clock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.atlas-date {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 9px;
+  font-family: var(--px-mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #efe5cc;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--atlas-border-soft);
+  box-shadow: none;
+}
+
+.atlas-speeds {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.atlas-speed-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  font-family: var(--px-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 运行状态仪表 */
+.atlas-status-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.atlas-state-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e8dec6;
+  background: var(--atlas-hud-sub);
+  border: 1px solid var(--atlas-border-soft);
+  box-shadow: none;
+}
+
+.atlas-state-code {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+}
+
+.atlas-state-flag[data-status="ready"] .atlas-state-code,
+.atlas-state-flag[data-status="running"] .atlas-state-code {
+  background: #4fa363;
+  color: #295734;
+}
+
+.atlas-state-flag[data-status="paused"] .atlas-state-code {
+  background: #d8962c;
+  color: #6b470c;
+  border-style: dashed;
+}
+
+.atlas-state-flag[data-status="paused"] {
+  border-color: #c88a2b;
+  color: #f9dfa8;
+}
+
+.atlas-state-flag[data-status="busy"] .atlas-state-code {
+  background: #cf4334;
+  color: #6e1c14;
+}
+
+.atlas-state-flag[data-status="offline"] {
+  border-style: dashed;
+  border-color: #8c9690;
+  color: #c2c9c5;
+  background: rgba(24, 30, 27, 0.85);
+}
+
+.atlas-state-flag[data-status="offline"] .atlas-state-code {
+  background: transparent;
+  color: #9ba5a0;
+}
+
+/* 静态核心指标条（无逐数字凸框） */
+.atlas-metrics-bar {
+  top: 54px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+}
+
+.atlas-metrics-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  padding: 4px 10px;
+  background: var(--atlas-hud-bg);
+  border: 1px solid var(--atlas-border-soft);
+  border-left: 3px solid var(--atlas-accent);
+  box-shadow: 0 2px 5px rgba(10, 15, 13, 0.35);
+}
+
+.atlas-metric-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 24px;
+  padding: 1px 10px 1px 0;
+  margin-right: 10px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--atlas-border-soft);
+  box-shadow: none;
+}
+
+.atlas-metric-card:last-child {
+  margin-right: 0;
+  padding-right: 0;
+  border-right: 0;
+}
+
+.atlas-metric-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #c5bba3;
+}
+
+.atlas-metric-value {
+  font-family: var(--px-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fbf4e4;
+}
+
+/* 可操作控件与状态分层 */
+.atlas-btn,
+.atlas-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  min-height: 30px;
+  padding: 3px 10px;
+  font-family: var(--detail-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.atlas-btn-sm {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.atlas-btn.px-frame-metal:hover:not(:disabled),
+.atlas-link-btn.px-frame-metal:hover {
+  color: #ffffff;
+  background-color: #2b3832;
+}
+
+.atlas-btn.px-frame-paper:hover:not(:disabled) {
+  color: #140f0a;
+  background-color: #f8f0dc;
+}
+
+.atlas-btn.px-frame-stamp:hover:not(:disabled) {
+  color: #ffffff;
+  background-color: var(--atlas-accent-hi);
+}
+
+.atlas-btn:active:not(:disabled),
+.atlas-btn.is-pressed:not(:disabled),
+.atlas-link-btn:active {
+  transform: translateY(1px);
+}
+
+.atlas-btn.px-frame-metal:active:not(:disabled),
+.atlas-btn.px-frame-metal.is-pressed:not(:disabled),
+.atlas-link-btn.px-frame-metal:active {
+  background-color: #17201c;
+  box-shadow: inset 1px 2px 0 #0e1311;
+}
+
+.atlas-btn.px-frame-paper:active:not(:disabled),
+.atlas-btn.px-frame-paper.is-pressed:not(:disabled) {
+  background-color: #dfd0ad;
+  box-shadow: inset 1px 2px 0 #b39f74;
+}
+
+.atlas-btn.px-frame-stamp:active:not(:disabled),
+.atlas-btn.px-frame-stamp.is-pressed:not(:disabled) {
+  background-color: #92261b;
+  box-shadow: inset 1px 2px 0 #5b130c;
+}
+
+.atlas-btn[aria-pressed="true"]:not(:disabled),
+.atlas-btn.is-active:not(:disabled) {
+  color: #fff9ec;
+  background-color: var(--atlas-accent);
+  border-color: #f3dfb6;
+}
+
+.atlas-btn-primary {
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.atlas-btn:disabled,
+.atlas-btn.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  border-style: dashed;
+}
+
+.atlas-app :focus-visible {
+  outline: 2px solid var(--atlas-focus);
+  outline-offset: 2px;
+}
+
+/* 底部操作栏 */
+.atlas-bottom-bar {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.atlas-quick-regions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: var(--atlas-hud-bg);
+  border: 1px solid var(--atlas-border-soft);
+}
+
+.atlas-zoom-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 7px;
+  font-family: var(--px-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.atlas-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.atlas-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 5px;
+  font-family: var(--px-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--atlas-ink);
+  background: var(--atlas-paper);
+  border: 1px solid #3f3629;
+}
+
+/* 档案弹出菜单 */
+.atlas-archive-box {
+  position: relative;
+}
+
+.atlas-archive-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  min-width: 144px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 4px 10px rgba(10, 15, 13, 0.55);
+}
+
+.atlas-archive-menu[hidden] {
+  display: none;
+}
+
+.atlas-menu-action {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--atlas-ink);
+  font-family: var(--detail-font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.atlas-menu-action:hover,
+.atlas-menu-action:focus-visible {
+  background: #dfd0ad;
+  border-color: var(--atlas-accent);
+  color: #140f0a;
+  font-weight: 600;
+  outline: none;
+}
+
+/* 平板适配 */
+@media (max-width: 900px) {
+  .atlas-metrics-bar {
+    top: 88px;
+  }
+}
+
+/* 窄屏竖屏（如 390x844）：消除状态与指标重叠，分区快捷与缩放/复位分两组堆叠 */
+@media (max-width: 560px) {
+  .atlas-map.leaflet-container { background-color: #537c8e; }
+
+  html.atlas-root,
+  body.atlas-body {
+    font-size: 13px;
+  }
+
+  .atlas-top-bar {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 4px 6px;
+    gap: 5px 6px;
+  }
+
+  .atlas-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 4px;
+    border-right: 0;
+    gap: 6px;
+  }
+
+  .atlas-star {
+    width: 24px;
+    height: 24px;
+  }
+
+  .atlas-game-title {
+    font-size: 14px;
+  }
+
+  .atlas-status-wrap {
+    flex: 0 0 auto;
+  }
+
+  .atlas-state-flag {
+    min-height: 26px;
+    padding: 1px 7px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .atlas-clock {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .atlas-date {
+    min-height: 26px;
+    padding: 0 6px 0 2px;
+    font-size: 12.5px;
+    border-right: 0;
+  }
+
+  .atlas-speeds {
+    gap: 2px;
+  }
+
+  .atlas-speed-btn {
+    min-width: 26px;
+    min-height: 26px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+
+  .atlas-btn,
+  .atlas-link-btn {
+    min-height: 28px;
+    padding: 2px 7px;
+    font-size: 12.5px;
+  }
+
+  .atlas-metrics-bar {
+    top: 84px;
+    left: 6px;
+    right: 6px;
+    max-width: none;
+  }
+
+  .atlas-metrics-list {
+    justify-content: space-between;
+    padding: 3px 7px;
+  }
+
+  .atlas-metric-card {
+    margin-right: 6px;
+    padding-right: 6px;
+    gap: 4px;
+    min-height: 24px;
+  }
+
+  .atlas-metric-label {
+    font-size: 12.5px;
+  }
+
+  .atlas-metric-value {
+    font-size: 13px;
+  }
+
+  .atlas-bottom-bar {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .atlas-quick-regions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    padding: 5px;
+  }
+
+  .atlas-quick-regions .atlas-btn-sm,
+  .atlas-zoom-btn {
+    width: 100%;
+    min-height: 30px;
+    padding: 2px 6px;
+    font-size: 12.5px;
+  }
+
+  .atlas-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  #atlasDecreeBtn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    font-size: 13.5px;
+  }
+
+  #atlasArchiveBtn {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+
+  .atlas-marker {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 12.5px;
+  }
+
+  .atlas-marker-meta {
+    font-size: 12.5px;
+  }
+}
+
+/* 横屏矮视口适配（如 844x390） */
+@media (max-height: 460px) {
+  .atlas-top-bar {
+    top: 5px;
+    left: 6px;
+    right: 6px;
+    padding: 3px 8px;
+    gap: 4px 8px;
+  }
+
+  .atlas-star {
+    width: 22px;
+    height: 22px;
+  }
+
+  .atlas-game-title {
+    font-size: 14px;
+  }
+
+  .atlas-date,
+  .atlas-state-flag {
+    min-height: 24px;
+    font-size: 12.5px;
+  }
+
+  .atlas-btn,
+  .atlas-link-btn,
+  .atlas-speed-btn {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12.5px;
+  }
+
+  .atlas-metrics-bar {
+    top: 39px;
+    left: 6px;
+    right: auto;
+    max-width: calc(100% - 12px);
+  }
+
+  .atlas-metrics-list {
+    padding: 2px 8px;
+  }
+
+  .atlas-metric-card {
+    min-height: 24px;
+    margin-right: 8px;
+    padding-right: 8px;
+  }
+
+  .atlas-metric-label,
+  .atlas-metric-value {
+    font-size: 12.5px;
+  }
+
+  .atlas-bottom-bar {
+    left: 6px;
+    right: 6px;
+    bottom: 5px;
+    gap: 6px;
+  }
+
+  .atlas-btn-primary {
+    min-height: 30px;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-marker,
+  .atlas-btn,
+  .atlas-link-btn {
+    transition: none;
+  }
+}
+
+/* Only controls use Kenney's physical keycaps. Readouts stay in the HUD plane. */
+.atlas-btn.px-frame-metal, .atlas-link-btn.px-frame-metal { --key-frame:url("/atlas/frames/metal.png"); }
+.atlas-btn.px-frame-paper { --key-frame:url("/atlas/frames/paper.png"); }
+.atlas-btn.px-frame-stamp, .atlas-btn.is-active { --key-frame:url("/atlas/frames/stamp.png"); }
+.atlas-btn[class*="px-frame"], .atlas-link-btn.px-frame-metal {
+  border: 3px solid transparent;
+  border-image: var(--key-frame) 7 fill / 3px stretch;
+  box-shadow: none;
+}
+.atlas-btn.px-frame-metal:active, .atlas-link-btn.px-frame-metal:active { --key-frame:url("/atlas/frames/metal-down.png"); }
+.atlas-btn.px-frame-paper:active { --key-frame:url("/atlas/frames/paper-down.png"); }
+.atlas-btn.px-frame-stamp:active, .atlas-btn.is-active:active { --key-frame:url("/atlas/frames/stamp-down.png"); }
+.atlas-btn.is-active { color:#fff7eb; }
+.atlas-btn:not(:disabled):hover, .atlas-link-btn:hover { filter: brightness(1.1); }
+.atlas-metrics-bar { top:calc(var(--atlas-top-bottom, 68px) + 4px); pointer-events:none; }

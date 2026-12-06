@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="atlas-root">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>国家模拟器 · 疆域测绘版</title>
+  <link rel="stylesheet" href="/atlas/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/atlas/atlas.css">
+  <link rel="stylesheet" href="/atlas/topics.css">
+  <link rel="stylesheet" href="/atlas/district-focus.css">
+  <script defer src="/atlas/leaflet/leaflet.js"></script>
+  <script defer src="/atlas/districts.js"></script>
+  <script defer src="/game-ui.js"></script>
+  <script defer src="/atlas/topics.js"></script>
+  <script defer src="/atlas/district-focus.js"></script>
+  <script defer src="/atlas/incident-markers.js"></script>
+  <script defer src="/atlas/atlas.js"></script>
+</head>
+<body class="atlas-body">
+  <div id="atlasApp" class="atlas-app">
+    <div id="atlasMap" class="atlas-map" role="region" aria-label="国家疆域大战略地图"></div>
+
+    <div id="atlasMarkers" class="atlas-markers" aria-label="三大分区地物标注">
+      <button
+        id="regionMarker-industrial"
+        type="button"
+        class="atlas-marker"
+        data-region-id="industrial"
+        aria-pressed="false"
+      >
+        <span class="atlas-marker-tag" aria-hidden="true"></span>
+        <span class="atlas-marker-name" data-role="region-name">北部工业区</span>
+        <span class="atlas-marker-meta" data-role="region-meta">—</span>
+      </button>
+
+      <button
+        id="regionMarker-agricultural"
+        type="button"
+        class="atlas-marker"
+        data-region-id="agricultural"
+        aria-pressed="false"
+      >
+        <span class="atlas-marker-tag" aria-hidden="true"></span>
+        <span class="atlas-marker-name" data-role="region-name">西南农业区</span>
+        <span class="atlas-marker-meta" data-role="region-meta">—</span>
+      </button>
+
+      <button
+        id="regionMarker-admin_commercial"
+        type="button"
+        class="atlas-marker"
+        data-region-id="admin_commercial"
+        aria-pressed="false"
+      >
+        <span class="atlas-marker-tag" aria-hidden="true"></span>
+        <span class="atlas-marker-name" data-role="region-name">东南行政商业区</span>
+        <span class="atlas-marker-meta" data-role="region-meta">—</span>
+      </button>
+    </div>
+
+    <header id="atlasTopBar" class="atlas-hud atlas-top-bar" aria-label="统帅部时钟与状态">
+      <div class="atlas-brand">
+        <svg class="atlas-star" width="30" height="30" viewBox="0 0 30 30" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+          <!-- 制图署外铁框与四角测绘刻度 -->
+          <rect x="0" y="0" width="30" height="30" fill="#121815"/>
+          <rect x="1" y="1" width="28" height="28" fill="#8fa38e"/>
+          <rect x="3" y="3" width="24" height="24" fill="#1b2420"/>
+          <rect x="4" y="4" width="22" height="22" fill="#a6261c"/>
+          <!-- 红星徽章内高光与压凹底缘 -->
+          <rect x="5" y="5" width="20" height="1" fill="#d94a38"/>
+          <rect x="5" y="5" width="1" height="20" fill="#c73828"/>
+          <rect x="5" y="24" width="20" height="2" fill="#6b150e"/>
+          <rect x="24" y="5" width="2" height="20" fill="#6b150e"/>
+          <!-- 四角测绘铆钉 -->
+          <rect x="2" y="2" width="2" height="2" fill="#f3e8cb"/>
+          <rect x="26" y="2" width="2" height="2" fill="#f3e8cb"/>
+          <rect x="2" y="26" width="2" height="2" fill="#f3e8cb"/>
+          <rect x="26" y="26" width="2" height="2" fill="#f3e8cb"/>
+          <!-- 逐像素红星主体（暖羊皮纸色 + 金色核心） -->
+          <rect x="14" y="7" width="2" height="2" fill="#fbf3dc"/>
+          <rect x="13" y="9" width="4" height="2" fill="#fbf3dc"/>
+          <rect x="12" y="11" width="6" height="2" fill="#fbf3dc"/>
+          <rect x="7" y="13" width="16" height="2" fill="#fbf3dc"/>
+          <rect x="8" y="15" width="14" height="2" fill="#f3e8cb"/>
+          <rect x="10" y="17" width="10" height="2" fill="#f3e8cb"/>
+          <rect x="9" y="19" width="4" height="2" fill="#f3e8cb"/>
+          <rect x="17" y="19" width="4" height="2" fill="#f3e8cb"/>
+          <rect x="8" y="21" width="3" height="2" fill="#e5d3ab"/>
+          <rect x="19" y="21" width="3" height="2" fill="#e5d3ab"/>
+          <!-- 星心高光 -->
+          <rect x="14" y="12" width="2" height="3" fill="#ffd466"/>
+        </svg>
+        <h1 class="atlas-game-title">国家模拟器</h1>
+        <a id="atlasReturn" class="atlas-link-btn px-frame-metal" href="/studio/index.html?topic=terrain">返回</a>
+      </div>
+
+      <div class="atlas-clock" role="group" aria-label="游戏时间与档速控制">
+        <time id="atlasDate" class="atlas-date px-frame-paper" datetime="">第 0 日</time>
+        <button
+          id="atlasPauseBtn"
+          type="button"
+          class="atlas-btn px-frame-metal"
+          aria-pressed="false"
+        >
+          <span id="atlasPauseLabel">暂停</span>
+        </button>
+        <div class="atlas-speeds" role="group" aria-label="运行速度一至五档">
+          <button type="button" class="atlas-btn atlas-speed-btn px-frame-metal" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" class="atlas-btn atlas-speed-btn px-frame-metal" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" class="atlas-btn atlas-speed-btn px-frame-metal" data-speed="3" aria-pressed="false">3×</button>
+          <button type="button" class="atlas-btn atlas-speed-btn px-frame-metal" data-speed="4" aria-pressed="false">4×</button>
+          <button type="button" class="atlas-btn atlas-speed-btn px-frame-metal" data-speed="5" aria-pressed="false">5×</button>
+        </div>
+      </div>
+
+      <div class="atlas-status-wrap">
+        <span id="atlasStateFlag" class="atlas-state-flag px-frame-paper" role="status" aria-live="polite">
+          <span id="atlasStateCode" class="atlas-state-code" aria-hidden="true"></span>
+          <span id="atlasStateText" class="atlas-state-text">等待接入</span>
+        </span>
+      </div>
+    </header>
+
+    <section id="atlasMetricsBar" class="atlas-hud atlas-metrics-bar" aria-label="国家指标与专题图例">
+      <div id="atlasMetricsList" class="atlas-metrics-list"></div>
+      <div id="atlasTopics"></div>
+      <div id="atlas-focus-host"></div>
+    </section>
+
+    <nav id="atlasBottomBar" class="atlas-hud atlas-bottom-bar" aria-label="指令与视角操作">
+      <div class="atlas-quick-regions" role="group" aria-label="地图缩放与复位">
+        <button id="atlasZoomIn" type="button" class="atlas-btn atlas-btn-sm atlas-zoom-btn px-frame-metal" aria-label="放大地图" title="放大地图">+</button>
+        <button id="atlasZoomOut" type="button" class="atlas-btn atlas-btn-sm atlas-zoom-btn px-frame-metal" aria-label="缩小地图" title="缩小地图">−</button>
+        <button id="atlasResetViewBtn" type="button" class="atlas-btn atlas-btn-sm px-frame-metal">复位</button>
+      </div>
+
+      <div class="atlas-actions">
+        <button id="atlasDecreeBtn" type="button" class="atlas-btn atlas-btn-primary px-frame-stamp">
+          <span>拟定政令</span>
+          <span id="atlasPendingBadge" class="atlas-badge">0</span>
+        </button>
+
+        <div class="atlas-archive-box">
+          <button
+            id="atlasArchiveBtn"
+            type="button"
+            class="atlas-btn px-frame-metal"
+            aria-expanded="false"
+            aria-haspopup="menu"
+            aria-controls="atlasArchiveMenu"
+          >
+            档案
+          </button>
+          <div id="atlasArchiveMenu" class="atlas-archive-menu px-frame-paper" role="menu" aria-label="档案" hidden>
+            <button type="button" class="atlas-menu-action" role="menuitem" data-ui-open="docket">政令案卷</button>
+            <button type="button" class="atlas-menu-action" role="menuitem" data-ui-open="reports">财政月报</button>
+            <button type="button" class="atlas-menu-action" role="menuitem" data-ui-open="events">政务动态</button>
+            <button type="button" class="atlas-menu-action" role="menuitem" data-ui-open="org">组织谱系</button>
+            <button type="button" class="atlas-menu-action" role="menuitem" data-ui-open="help">操作手册</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</body>
+</html>

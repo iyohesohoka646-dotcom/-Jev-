@@ -1,0 +1,16 @@
+{
+  "name": "national-governance-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server/main.mjs",
+    "start:public": "node server/public.mjs",
+    "test": "node --test tests/node_frontend.mjs tests/node_integration.mjs tests/node_kernel_lifecycle.mjs tests/node_decree_frontend.mjs tests/node_decrees.mjs tests/node_state_frames.mjs tests/node_regional_events.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "wasmoon": "1.16.0"
+  }
+}

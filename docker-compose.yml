@@ -1,0 +1,11 @@
+services:
+  game:
+    build: .
+    ports:
+      - "${GAME_PORT:-4173}:4173"
+    environment:
+      HOST: 0.0.0.0
+      ALLOW_REMOTE: "1"
+      PORT: "4173"
+      DECISION_MODE: local
+    restart: unless-stopped

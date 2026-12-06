@@ -1,0 +1,463 @@
+/* /civic-visuals.css — 国家模拟器 C 岗统一色彩与中文排印校正层（加载于 skin.css 与 game-details.css 之后） */
+
+:root {
+  --civic-font-sans: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  /* 统一官方公文纸墨色板（两版次级弹窗、报告、机构关系图完全一致） */
+  --civic-paper: #f3eee2;
+  --civic-paper-field: #faf6ed;
+  --civic-paper-raised: #e6decb;
+  --civic-paper-sunken: #ded4be;
+  --civic-ink: #1e1b16;
+  --civic-ink-muted: #585043;
+  --civic-line: #9a8b72;
+  --civic-line-soft: rgba(154, 139, 114, 0.42);
+  --civic-seal: #9e2f24;
+  --civic-seal-hover: #b6382b;
+  --civic-seal-pressed: #7c2219;
+  --civic-teal: #2f5559;
+  /* 地图 HUD 环境色（深青灰制图台 + 暖羊皮纸标牌） */
+  --civic-atlas-hud: rgba(24, 32, 28, 0.92);
+  --civic-atlas-hud-sub: rgba(34, 44, 39, 0.94);
+  --civic-atlas-border: #6c7a6e;
+  --civic-atlas-border-soft: rgba(178, 190, 174, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   1. 全局中文字体栈与等宽对齐数字（tabular-nums）
+   -------------------------------------------------------------------------- */
+html,
+body,
+button,
+input,
+select,
+textarea,
+.atlas-btn,
+.atlas-link-btn,
+.atlas-date,
+.atlas-speed-btn,
+.atlas-metric-value,
+.atlas-badge,
+.atlas-marker,
+.atlas-marker-meta {
+  font-family: var(--civic-font-sans);
+}
+
+:is(.atlas-date, .atlas-speed-btn, .atlas-metric-value, .atlas-badge, .atlas-marker-meta, .gd-kpis dd, .dd-id, .dd-pill, .dd-n, td, input[type="number"]) {
+  font-family: var(--civic-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* --------------------------------------------------------------------------
+   2. 疆域地图 HUD（/atlas/）：印红仅留给“拟定政令”，地区/档速改用刻度与凹陷
+   -------------------------------------------------------------------------- */
+html.atlas-root,
+body.atlas-body {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.atlas-body .atlas-top-bar,
+body.atlas-body .atlas-metrics-list,
+body.atlas-body .atlas-quick-regions {
+  background: var(--civic-atlas-hud);
+  border-color: var(--civic-atlas-border);
+}
+
+body.atlas-body .atlas-game-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f6f0e2;
+}
+
+body.atlas-body .atlas-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: #efe5cf;
+}
+
+body.atlas-body .atlas-metric-label {
+  font-size: 13px;
+  color: #c6bda6;
+}
+
+body.atlas-body .atlas-metric-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fbf5e6;
+}
+
+body.atlas-body .atlas-state-flag {
+  font-size: 13px;
+  background: var(--civic-atlas-hud-sub);
+  border-color: var(--civic-atlas-border-soft);
+  color: #eae0c9;
+}
+
+/* 档速与暂停：当前选中采用压凹深槽 + 暖金底刻线，避免大片印红 */
+body.atlas-body .atlas-clock .atlas-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: #dfd6c1;
+  background-color: #212b26;
+  border-color: #5b695e;
+}
+
+body.atlas-body .atlas-clock .atlas-btn:hover:not(:disabled) {
+  background-color: #2b3831;
+  color: #ffffff;
+}
+
+body.atlas-body .atlas-clock .atlas-btn[aria-pressed="true"]:not(:disabled),
+body.atlas-body .atlas-clock .atlas-btn.is-active:not(:disabled) {
+  border-image: url("/atlas/frames/metal-down.png") 7 / 3px stretch;
+  background-color: #131916;
+  border-color: #c9b282;
+  color: #fbf3df;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.72), inset 0 -2px 0 #d6b672;
+}
+
+/* 底部快捷分区按钮：选中时沉底纸刻线，不再整块涂红 */
+body.atlas-body .atlas-quick-regions .atlas-btn.px-frame-paper {
+  font-size: 13px;
+  color: var(--civic-ink);
+  background-color: var(--civic-paper);
+  border-color: #493f32;
+}
+
+body.atlas-body .atlas-quick-regions .atlas-btn.px-frame-paper:hover:not(:disabled) {
+  background-color: var(--civic-paper-field);
+  color: #120f0b;
+}
+
+body.atlas-body .atlas-quick-regions .atlas-btn.px-frame-paper[aria-pressed="true"]:not(:disabled),
+body.atlas-body .atlas-quick-regions .atlas-btn.px-frame-paper.is-active:not(:disabled) {
+  border-image: url("/atlas/frames/paper-down.png") 7 / 3px stretch;
+  background-color: var(--civic-paper-sunken);
+  border-color: #2a241c;
+  color: var(--civic-ink);
+  box-shadow: inset 0 2px 3px rgba(30, 27, 22, 0.34), inset 0 -3px 0 var(--civic-seal);
+}
+
+/* 地图分区地物标牌：保持清晰纸牌，选中仅加左印红刻度与压印边框，文字始终高对比近黑墨 */
+body.atlas-body .atlas-marker {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--civic-ink);
+  background-color: var(--civic-paper);
+  border: 2px solid #493f32;
+  box-shadow: inset 1px 1px 0 var(--civic-paper-field), inset -1px -1px 0 var(--civic-paper-sunken), 0 2px 4px rgba(13, 19, 16, 0.42);
+}
+
+body.atlas-body .atlas-marker-meta {
+  font-size: 12.5px;
+  color: var(--civic-ink-muted);
+}
+
+body.atlas-body .atlas-marker:hover:not(:disabled) {
+  background-color: var(--civic-paper-field);
+  border-color: #241e16;
+}
+
+body.atlas-body .atlas-marker.is-selected,
+body.atlas-body .atlas-marker[aria-pressed="true"] {
+  background-color: var(--civic-paper-field);
+  border-color: #241e16;
+  color: var(--civic-ink);
+  box-shadow: inset 4px 0 0 var(--civic-seal), inset 0 1px 2px rgba(30, 27, 22, 0.25), 0 2px 5px rgba(13, 19, 16, 0.5);
+}
+
+body.atlas-body .atlas-marker.is-selected .atlas-marker-meta,
+body.atlas-body .atlas-marker[aria-pressed="true"] .atlas-marker-meta {
+  color: var(--civic-seal);
+  font-weight: 600;
+}
+
+/* 地图唯一印红主动作：拟定政令 */
+body.atlas-body #atlasDecreeBtn,
+body.atlas-body .atlas-btn.px-frame-stamp {
+  font-size: 14px;
+  font-weight: 700;
+  background-color: var(--civic-seal);
+  border-color: #6f1d15;
+  color: #fcf7ee;
+}
+
+body.atlas-body #atlasDecreeBtn:hover:not(:disabled),
+body.atlas-body .atlas-btn.px-frame-stamp:hover:not(:disabled) {
+  background-color: var(--civic-seal-hover);
+  color: #ffffff;
+}
+
+body.atlas-body #atlasDecreeBtn:active:not(:disabled),
+body.atlas-body .atlas-btn.px-frame-stamp:active:not(:disabled) {
+  background-color: var(--civic-seal-pressed);
+}
+
+body.atlas-body #atlasPendingBadge {
+  background-color: rgba(252, 247, 238, 0.2);
+  color: #fcf7ee;
+  border: 1px solid rgba(252, 247, 238, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   3. 两版完全统一的次级文书、报告、机构关系图主题（dialog.game-details / dialog.rep-dlg）
+      覆盖 --_bg / --_ink / --detail-bg / --detail-ink 等全部别名与深层控件
+   -------------------------------------------------------------------------- */
+:is(dialog.game-details, dialog.rep-dlg, .gd-feedback),
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg, .gd-feedback),
+html[data-game-skin="room"] :is(dialog.game-details, dialog.rep-dlg, .gd-feedback),
+html[data-game-skin="atlas"] :is(dialog.game-details, dialog.rep-dlg, .gd-feedback) {
+  --detail-bg: var(--civic-paper);
+  --detail-ink: var(--civic-ink);
+  --detail-muted: var(--civic-ink-muted);
+  --detail-line: var(--civic-line);
+  --detail-accent: var(--civic-seal);
+  --detail-field: var(--civic-paper-field);
+  --detail-font: var(--civic-font-sans);
+
+  --_bg: var(--civic-paper);
+  --_fg: var(--civic-ink);
+  --_ink: var(--civic-ink);
+  --_muted: var(--civic-ink-muted);
+  --_line: var(--civic-line);
+  --_accent: var(--civic-seal);
+  --_field: var(--civic-paper-field);
+  --_font: var(--civic-font-sans);
+  --_surface-raised: var(--civic-paper-raised);
+  --_surface-sunken: var(--civic-paper-sunken);
+  --_accent-soft: rgba(158, 47, 36, 0.1);
+  --_accent-border: #82241b;
+  --_ok: #2d6a4f;
+  --_warn: #9c6615;
+  --_err: #9e2f24;
+  --_sec: var(--civic-teal);
+}
+
+/* 弹窗外壳：统一偏灰白公文纸底 + 保留 Kenney 4px 像素外框细节 */
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg),
+:is(dialog.game-details, dialog.rep-dlg) {
+  font-family: var(--civic-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--civic-ink);
+  background-color: var(--civic-paper);
+  background-image: none;
+  border: 4px solid var(--civic-line);
+  border-image-source: url("/assets/pixel-ui/kenney/atlas-frame.png");
+  border-image-slice: 10;
+  border-image-width: 4px;
+  border-image-repeat: stretch;
+  border-radius: 2px;
+  box-shadow: 0 14px 36px rgba(18, 16, 12, 0.42);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg)::before,
+:is(dialog.game-details, dialog.rep-dlg)::before {
+  opacity: 0.06;
+}
+
+/* 页眉与文书大标题（17.5px） */
+html[data-game-skin] :is(dialog.game-details header.gd-head, dialog.rep-dlg .rep-hd),
+:is(dialog.game-details header.gd-head, dialog.rep-dlg .rep-hd) {
+  background-color: var(--civic-paper-raised);
+  background-image: none;
+  color: var(--civic-ink);
+  border: 0;
+  border-bottom: 2px solid var(--civic-seal);
+  border-image: none;
+  box-shadow: none;
+}
+
+html[data-game-skin] :is(dialog.game-details header.gd-head h2, dialog.rep-dlg .rep-hd h2, dialog.rep-dlg .rep-title),
+:is(dialog.game-details header.gd-head h2, dialog.rep-dlg .rep-hd h2, dialog.rep-dlg .rep-title) {
+  font-family: var(--civic-font-sans);
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--civic-ink);
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* 分节标题（15px）与普通正文（14px）、辅助/小字（13px）分级，禁止全元素同号重置 */
+html[data-game-skin] :is(dialog.game-details .gd-content :is(h3, summary), dialog.rep-dlg .rep-sec :is(h3, summary), dialog.game-details #decreeDock :is(.dd-t, .dd-l)),
+:is(dialog.game-details .gd-content :is(h3, summary), dialog.rep-dlg .rep-sec :is(h3, summary), dialog.game-details #decreeDock :is(.dd-t, .dd-l)) {
+  font-family: var(--civic-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--civic-ink);
+  border-bottom-color: var(--civic-line-soft);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(p, li, dd, dt, td, th, label),
+:is(dialog.game-details, dialog.rep-dlg) :is(p, li, dd, dt, td, th, label) {
+  font-family: var(--civic-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--civic-ink);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-muted, .rep-sub, .gd-kpis dt, small),
+:is(dialog.game-details, dialog.rep-dlg) :is(.gd-muted, .rep-sub, .gd-kpis dt, small) {
+  font-size: 13px;
+  color: var(--civic-ink-muted);
+}
+
+/* 卡片、折叠块、关系图容器与KPI框 */
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec, .gd-list, .gd-relation, details, .gd-note, .rep-status, .gd-kpis > div),
+:is(dialog.game-details, dialog.rep-dlg) :is(.gd-groups > section, .rep-sec, .gd-list, .gd-relation, details, .gd-note, .rep-status, .gd-kpis > div) {
+  background-color: var(--civic-paper-field);
+  background-image: none;
+  color: var(--civic-ink);
+  border: 1px solid var(--civic-line);
+  border-image: none;
+  box-shadow: none;
+}
+
+/* 表单字段皮肤（input / select / textarea）两版完全同色 */
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+:is(dialog.game-details, dialog.rep-dlg) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  font-family: var(--civic-font-sans);
+  font-size: 14px;
+  color: var(--civic-ink);
+  background-color: #ffffff;
+  border: 1px solid var(--civic-line);
+  border-radius: 2px;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(input, select, textarea)::placeholder {
+  color: var(--civic-ink-muted);
+}
+
+/* 次级普通按键：实体像素斜角质感 + 纸色底，克制不抢眼 */
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn),
+:is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn) {
+  font-family: var(--civic-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--civic-ink);
+  background-color: var(--civic-paper-field);
+  background-image: none;
+  border: 1px solid var(--civic-line);
+  border-image: none;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--civic-paper-sunken);
+  clip-path: none;
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):hover:not(:disabled) {
+  background-color: #ffffff;
+  border-color: var(--civic-ink);
+  color: var(--civic-ink);
+}
+
+html[data-game-skin] :is(dialog.game-details, dialog.rep-dlg) :is(button, .gd-back, .gd-close, .dd-btn, .dd-tg, .rep-btn):active:not(:disabled) {
+  background-color: var(--civic-paper-sunken);
+  box-shadow: inset 1px 2px 0 rgba(30, 27, 22, 0.25);
+  transform: translateY(1px);
+}
+
+/* 文书内唯一印红按键：确认并排队 / 提交主动作 */
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-btn.p,
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary,
+dialog.game-details #decreeDock .dd-btn.p,
+dialog.rep-dlg .rep-btn.primary {
+  font-family: var(--civic-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  background-color: var(--civic-seal);
+  border: 1px solid var(--civic-seal-pressed);
+  border-image: none;
+  color: #fcf8f0;
+  box-shadow: inset 1px 1px 0 rgba(255, 245, 232, 0.28), 0 2px 0 var(--civic-line);
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-btn.p:hover:not(:disabled),
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary:hover:not(:disabled) {
+  background-color: var(--civic-seal-hover);
+  border-color: var(--civic-seal-pressed);
+  color: #ffffff;
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-btn.p:active:not(:disabled),
+html[data-game-skin] dialog.rep-dlg .rep-btn.primary:active:not(:disabled) {
+  background-color: var(--civic-seal-pressed);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* --------------------------------------------------------------------------
+   4. 政令拟办（#decreeDock）正文、勾选框与状态徽记
+   -------------------------------------------------------------------------- */
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(.dd-raw, .dd-tx, .dd-ta, .dd-chip, .dd-in) {
+  font-family: var(--civic-font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--civic-ink);
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock :is(.dd-n, .dd-id, .dd-msg, .dd-pill) {
+  font-family: var(--civic-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--civic-ink-muted);
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-raw {
+  background-color: var(--civic-paper-field);
+  border: 1px solid var(--civic-line-soft);
+  border-left: 3px solid var(--civic-seal);
+  color: var(--civic-ink);
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip {
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--civic-ink);
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-chip:has(input:checked) {
+  background-color: rgba(158, 47, 36, 0.1);
+  border-color: rgba(158, 47, 36, 0.35);
+  color: var(--civic-ink);
+  font-weight: 600;
+}
+
+html[data-game-skin] dialog.game-details .gd-scroll #decreeDock .dd-pill {
+  background-color: var(--civic-paper-raised);
+  border: 1px solid var(--civic-line);
+  color: var(--civic-ink);
+}
+
+/* --------------------------------------------------------------------------
+   5. 报告图表与机构关系图（SVG / 表格 / 节点连线）统一清晰配色
+   -------------------------------------------------------------------------- */
+dialog.rep-dlg .rep-sec .tb th,
+dialog.game-details table th {
+  font-weight: 700;
+  background-color: var(--civic-paper-raised);
+  color: var(--civic-ink);
+  border-bottom: 2px solid var(--civic-seal);
+}
+
+dialog.rep-dlg .rep-sec .tb td,
+dialog.game-details table td {
+  border-bottom: 1px solid var(--civic-line-soft);
+  color: var(--civic-ink);
+}
+
+dialog.rep-dlg .rep-sec svg text,
+dialog.game-details .gd-network svg text {
+  font-family: var(--civic-font-sans);
+  fill: var(--civic-ink);
+}
+
+dialog.game-details .gd-network {
+  --gd-accent: var(--civic-teal);
+}

@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "run_id": "game-01",
+    "agent_id": "finance",
+    "candidate_set_id": "finance-v1",
+    "snapshot_sim_time_ms": 0,
+    "dependencies": [
+      {
+        "kind": "decree",
+        "entity_id": "budget",
+        "revision": 1
+      }
+    ],
+    "valid_until_sim_time_ms": 60000
+  },
+  "state": {
+    "agent": {
+      "name": "财政部",
+      "role": "审核拨款"
+    },
+    "decision": {
+      "kind": "allocate_budget",
+      "trigger_type": "budget_requested",
+      "description": "审核工业与农业拨款",
+      "trigger_event_id": "budget-request-1"
+    },
+    "policy": {
+      "goals": [
+        "余额内优先保供"
+      ]
+    },
+    "observation": {
+      "available_budget": 100,
+      "industry_request": 60,
+      "agriculture_request": 50
+    }
+  },
+  "candidates": [
+    {
+      "id": "balanced",
+      "description": "工农各 50",
+      "action": "reserve_budget_batch",
+      "params": {
+        "allocations": {
+          "industrial_007": 50,
+          "agricultural_004": 50
+        }
+      }
+    },
+    {
+      "id": "industry_first",
+      "description": "工业 60，农业 40",
+      "action": "reserve_budget_batch",
+      "params": {
+        "allocations": {
+          "industrial_007": 60,
+          "agricultural_004": 40
+        }
+      }
+    }
+  ]
+}
