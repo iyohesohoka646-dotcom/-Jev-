@@ -190,6 +190,7 @@ test('a kernel-invalid structured clause is delivered as intent instead of block
   assert.equal(active.status, 'active');
   assert.equal(active.raw_text, text);
   assert.deepEqual(active.goals, []);
+  assert.deepEqual(game.draft(request.id).interpretation.goals, []);
   assert.ok(game.draft(request.id).diagnostics.some(item => item.code === 'lua_fallback'));
 });
 

@@ -347,6 +347,7 @@ export class Game {
       validation = await this.kernel.call('validate_decree', id, parsed);
       const entry = this.drafts.items.get(id);
       if (entry) {
+        entry.interpretation = parsed;
         entry.intent_only = true;
         entry.diagnostics = [...entry.diagnostics.filter(item => item.code !== 'intent_only'), {
           code: 'lua_fallback', level: 'info', field: 'interpretation',
