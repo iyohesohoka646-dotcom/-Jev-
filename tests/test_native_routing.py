@@ -41,6 +41,17 @@ class NativeMappingTests(unittest.TestCase):
         source["candidates"][0]["params"]["fiscal_spend"] = 1
         self.assertEqual(packet.candidates[0].params["fiscal_spend"], 100)
 
+    def test_an_intent_only_decree_reaches_jev_with_its_raw_text(self):
+        source = native_source()
+        source["view"]["visible_state"]["active_decrees"] = [{
+            "id": "intent_1", "version": 1, "raw_text": "让城市夜晚更明亮，大家心情更好",
+            "goals": [], "hard_constraints": [], "soft_priorities": {}, "scope": {}}]
+        source["version_guard"]["relevant_decrees"] = {"intent_1": 1}
+        packet = packet_from_lua_source(source, run_id="run-1")
+        self.assertEqual(packet.state.policy.directives[0]["raw_text"], "让城市夜晚更明亮，大家心情更好")
+        self.assertEqual(packet.state.policy.original_text, "让城市夜晚更明亮，大家心情更好")
+        self.assertEqual(packet.state.policy.goals, ["管理预算"])
+
     def test_weights_change_both_payload_and_local_choice(self):
         first = native_source()
         second = copy.deepcopy(first)
