@@ -9,5 +9,7 @@ team:
     id: a1f2332f-d6be-4511-954b-3c04f17d1cff
   - name: 黄卿云
     id: 510d1ed4-798e-4a2e-8039-bc1645bb7454
+  - name: 王梓廷
+    id: b018aac0-d67f-4242-894a-49f58f8c9886
 namespaces:
   channel: []
