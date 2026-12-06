@@ -230,6 +230,9 @@ test('mounted form preserves its input nodes during world updates and shows inte
   const find = (node, predicate) => predicate(node) ? node : node?.children?.map(child => typeof child === 'object' && find(child, predicate)).find(Boolean);
   window.dispatchEvent({ type: 'game-state', detail: gameState() });
   const input = find(dock, n => n.tagName === 'textarea');
+  const composeHint = JSON.stringify(dock);
+  assert.match(composeHint, /最稳写法/);
+  assert.match(composeHint, /未来30天，财政支出不超过8/);
   input.value = '提高就业'; input.listeners.input({ target: input });
   window.dispatchEvent({ type: 'game-state', detail: { ...gameState(), snapshot: { tick: 1, paused: false } } });
   assert.equal(find(dock, n => n.tagName === 'textarea'), input);

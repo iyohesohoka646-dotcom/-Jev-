@@ -345,7 +345,7 @@
   }
 
   const CSS = `
-.dd{background:#fbf9f1;border:1px solid #d9d3c0;padding:16px 20px;color:#2a2a24;font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}.dd *{box-sizing:border-box}.dd h3,.dd h4{margin:0 0 8px}.dd-h,.dd-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-h{justify-content:space-between;margin-bottom:12px}.dd-n{font-size:12px;color:#7a7566}.dd textarea,.dd input,.dd select,.dd button{font:inherit}.dd-ta,.dd-in,.dd select{background:#f1eee4;border:1px solid #d9d3c0;border-radius:3px;padding:6px 9px;color:inherit}.dd-ta{width:100%;min-height:90px;resize:vertical}.dd-in{max-width:180px;width:100%}.dd button{cursor:pointer}.dd button:disabled{opacity:.5;cursor:default}.dd-btn{padding:7px 15px;border:1px solid #9fb09a;background:#e6ebd9;color:#1f4d3d;font-weight:700}.dd-btn.primary{background:#6b2c2c;color:#fff;border-color:#6b2c2c}.dd-small{padding:3px 8px;background:transparent;border:1px solid #d9d3c0;color:#6b2c2c}.dd-section{margin:14px 0}.dd-chip{display:inline-flex;align-items:center;gap:6px;margin:0 8px 7px 0;padding:3px 8px;border:1px solid #d9d3c0}.dd-chip:has(input:checked){background:#e6ebd9;border-color:#9fb09a}.dd-fieldset{margin:0;padding:0;border:0;min-width:0}.dd-rule,.dd-priority{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #e6e1d0}.dd-rule select{max-width:100%}.dd-scope{max-height:240px;overflow:auto;padding:8px 0}.dd details>summary{cursor:pointer;font-weight:700}.dd-raw{padding:9px 12px;border-left:3px solid #b8955a;background:#f6f2e4;white-space:pre-wrap;overflow-wrap:anywhere}.dd-intent{margin:12px 0;padding:11px 13px;background:#edf1e4;border:1px solid #9fb09a;border-left:3px solid #6b2c2c}.dd-intent h4{margin:0 0 4px;color:#1f4d3d}.dd-intent p{margin:0;color:#3f4a3c}.dd-diagnostics{padding:10px 12px;background:#fff2d6;border:1px solid #d6bd85}.dd-diagnostics ul{margin:5px 0;padding-left:22px}.dd-error{color:#a03a2c}.dd-msg{margin:10px 0;padding:8px 10px;background:#eee9dd;white-space:pre-wrap}.dd-msg.error{color:#a03a2c}.dd-msg.success{color:#1f4d3d}.dd-msg.warning{color:#8a6a2c}.dd-status{padding:8px 0;font-weight:700}.dd-list{list-style:none;padding:0;margin:6px 0;max-height:270px;overflow:auto}.dd-record{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #e6e1d0}.dd-record button{flex:1;text-align:left;background:transparent;border:0;color:#6b2c2c;padding:0;overflow-wrap:anywhere}.dd-pill{font-size:12px;background:#ebe8dc;padding:1px 7px;white-space:nowrap}.dd-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dd-footer{border-top:1px solid #d9d3c0;margin-top:12px;padding-top:12px}@media(max-width:520px){.dd{padding:12px}.dd-rule{align-items:flex-start}.dd-rule select{width:100%}.dd-actions .dd-btn{flex:1}}
+.dd{background:#fbf9f1;border:1px solid #d9d3c0;padding:16px 20px;color:#2a2a24;font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}.dd *{box-sizing:border-box}.dd h3,.dd h4{margin:0 0 8px}.dd-h,.dd-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-h{justify-content:space-between;margin-bottom:12px}.dd-n{font-size:12px;color:#7a7566}.dd textarea,.dd input,.dd select,.dd button{font:inherit}.dd-ta,.dd-in,.dd select{background:#f1eee4;border:1px solid #d9d3c0;border-radius:3px;padding:6px 9px;color:inherit}.dd-ta{width:100%;min-height:90px;resize:vertical}.dd-in{max-width:180px;width:100%}.dd button{cursor:pointer}.dd button:disabled{opacity:.5;cursor:default}.dd-btn{padding:7px 15px;border:1px solid #9fb09a;background:#e6ebd9;color:#1f4d3d;font-weight:700}.dd-btn.primary{background:#6b2c2c;color:#fff;border-color:#6b2c2c}.dd-small{padding:3px 8px;background:transparent;border:1px solid #d9d3c0;color:#6b2c2c}.dd-section{margin:14px 0}.dd-chip{display:inline-flex;align-items:center;gap:6px;margin:0 8px 7px 0;padding:3px 8px;border:1px solid #d9d3c0}.dd-chip:has(input:checked){background:#e6ebd9;border-color:#9fb09a}.dd-fieldset{margin:0;padding:0;border:0;min-width:0}.dd-rule,.dd-priority{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #e6e1d0}.dd-rule select{max-width:100%}.dd-scope{max-height:240px;overflow:auto;padding:8px 0}.dd details>summary{cursor:pointer;font-weight:700}.dd-raw{padding:9px 12px;border-left:3px solid #b8955a;background:#f6f2e4;white-space:pre-wrap;overflow-wrap:anywhere}.dd-intent{margin:12px 0;padding:11px 13px;background:#edf1e4;border:1px solid #9fb09a;border-left:3px solid #6b2c2c}.dd-intent h4{margin:0 0 4px;color:#1f4d3d}.dd-intent p{margin:0;color:#3f4a3c}.dd-hint{margin:10px 0 12px;padding:10px 12px;background:#f6f2e4;border:1px solid #e0d8c2;border-left:3px solid #b8955a}.dd-hint-pattern{margin:0 0 4px;color:#3f3528}.dd-hint-pattern strong{color:#6b2c2c}.dd-hint-note{margin:0;color:#7a7566;font-size:12px;line-height:1.5}.dd-hint-more{margin-top:7px}.dd-hint-more>summary{cursor:pointer;color:#6b2c2c;font-size:12px;font-weight:700}.dd-hint-list{display:grid;gap:5px;margin-top:6px}.dd-hint-example{display:flex;gap:8px;align-items:baseline;width:100%;padding:5px 8px;border:1px solid #e0d8c2;background:#fbf9f1;color:#2a2a24;font:inherit;font-size:12px;text-align:left;cursor:pointer}.dd-hint-example:hover,.dd-hint-example:focus-visible{background:#eee9dd;border-color:#b8955a}.dd-hint-example strong{flex:0 0 auto;color:#1f4d3d}.dd-hint-example span{min-width:0;overflow-wrap:anywhere}.dd-diagnostics{padding:10px 12px;background:#fff2d6;border:1px solid #d6bd85}.dd-diagnostics ul{margin:5px 0;padding-left:22px}.dd-error{color:#a03a2c}.dd-msg{margin:10px 0;padding:8px 10px;background:#eee9dd;white-space:pre-wrap}.dd-msg.error{color:#a03a2c}.dd-msg.success{color:#1f4d3d}.dd-msg.warning{color:#8a6a2c}.dd-status{padding:8px 0;font-weight:700}.dd-list{list-style:none;padding:0;margin:6px 0;max-height:270px;overflow:auto}.dd-record{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #e6e1d0}.dd-record button{flex:1;text-align:left;background:transparent;border:0;color:#6b2c2c;padding:0;overflow-wrap:anywhere}.dd-pill{font-size:12px;background:#ebe8dc;padding:1px 7px;white-space:nowrap}.dd-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dd-footer{border-top:1px solid #d9d3c0;margin-top:12px;padding-top:12px}@media(max-width:520px){.dd{padding:12px}.dd-rule{align-items:flex-start}.dd-rule select{width:100%}.dd-actions .dd-btn{flex:1}}
 `;
 
   function scopeDescription(scope, agents, regions) {
@@ -690,7 +690,31 @@
         }
         if (originNote?.session === state.sid) fieldset.append(h('button',{type:'button',class:'dd-small',
           onclick:()=>originalDraft(originNote.id)},'取消修改，返回原案'));
-        fieldset.append(ta, createButton);
+        const examples = [
+          ['限制支出', '未来30天，财政支出不超过8。'],
+          ['保障粮食', '针对农业区，未来30天，优先保障粮食供应。'],
+          ['应对罢工', '针对工业区，未来15天，优先维护社会稳定，促进就业。'],
+          ['预算与产业', '未来90天，财政支出不超过80，粮食预算至少35，优先发展工业。'],
+          ['约束信贷', '针对商业银行，未来30天，禁止新增贷款。']
+        ];
+        const hint = h('section', { class: 'dd-hint', 'aria-label': '政令写法提示' },
+          h('p', { class: 'dd-hint-pattern' },
+            h('strong', {}, '最稳写法：'), '针对某地区或机构，未来若干天，具体条款。'),
+          h('p', { class: 'dd-hint-note' },
+            '范围和期限可省略；机构尽量写全名。签发只登记目标、约束或优先级，不会立即扣款、拨粮或补薪。'),
+          h('details', { class: 'dd-hint-more' },
+            h('summary', {}, '常用写法（点击填入）'),
+            h('div', { class: 'dd-hint-list' }, ...examples.map(([label, text]) =>
+              h('button', {
+                type: 'button',
+                class: 'dd-hint-example',
+                onclick: () => {
+                  ta.value = text;
+                  controller.setText(text);
+                  ta.focus();
+                }
+              }, h('strong', {}, label), h('span', {}, text))))));
+        fieldset.append(ta, hint, createButton);
         form.replaceChildren(fieldset);
         return;
       }
